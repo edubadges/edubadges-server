@@ -117,12 +117,14 @@ class Institution(
     TYPE_MBO = "MBO"
     TYPE_HBO_MBO = "HBO/MBO"
     TYPE_SURF = "SURF"
+    TYPE_OTHER = "OTHER"
     TYPE_CHOICES = (
         (TYPE_WO, "WO"),
         (TYPE_HBO, "HBO"),
         (TYPE_MBO, "MBO"),
         (TYPE_HBO_MBO, "HBO/MBO"),
         (TYPE_SURF, "SURF"),
+        (TYPE_OTHER, "OTHER"),
     )
     institution_type = models.CharField(max_length=254, null=True, blank=True, choices=TYPE_CHOICES)
 
