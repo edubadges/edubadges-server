@@ -224,7 +224,7 @@ class Query:
     def resolve_public_institution(self, info, **kwargs):
         id = kwargs.get("id")  # noqa: A001
         if id is not None:
-            institution = Institution.objects.get(entity_id=id)
+            institution = Institution.objects.get(entity_id=id, public_institution=True)
             return institution
 
     def resolve_public_institutions(self, info, **kwargs):
