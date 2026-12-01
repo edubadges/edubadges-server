@@ -80,7 +80,9 @@ class UserProvisionmentResolverMixin:
 
     @resolver_blocker_for_students
     def resolve_userprovisionments(self, info):
-        return self.cached_userprovisionments()
+        if self.has_permissions(info.context.user, ["may_administrate_users"]):
+            return self.cached_userprovisionments()
+        return []
 
 
 class ContentTypeIdResolverMixin:
