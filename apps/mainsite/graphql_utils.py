@@ -78,6 +78,7 @@ class UserProvisionmentType(DjangoObjectType):
 class UserProvisionmentResolverMixin:
     userprovisionments = graphene.List(UserProvisionmentType)
 
+    @resolver_blocker_for_students
     def resolve_userprovisionments(self, info):
         return self.cached_userprovisionments()
 
