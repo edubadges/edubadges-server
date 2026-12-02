@@ -1,8 +1,6 @@
 import os
 import sys
 
-import semver
-
 __all__ = ["APPS_DIR", "TOP_DIR", "get_version"]
 
 
@@ -11,7 +9,7 @@ def get_version(version=None):
         from .version import VERSION  # noqa: PLC0415
 
         version = VERSION
-    return semver.format_version(*version)
+    return ".".join(map(str, version))
 
 
 # assume we are ./apps/mainsite/__init__.py
