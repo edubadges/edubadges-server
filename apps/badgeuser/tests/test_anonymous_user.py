@@ -27,7 +27,7 @@ class AnonymousUserQueriesTest(BadgrTestCase):
         self.assertIsNone(result["data"]["enrollment"])
 
     def test_enrollment_authenticated_still_returns_own(self):
-        teacher = self.setup_teacher(authenticate=True)
+        teacher = self.setup_teacher()
         badgeclass = self.setup_badgeclass(self.setup_issuer(teacher))
         student = self.setup_student()
         enrollment = StudentsEnrolled.objects.create(user=student, badge_class=badgeclass)
