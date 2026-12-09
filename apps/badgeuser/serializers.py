@@ -116,12 +116,32 @@ class UserProvisionmentSerializer(serializers.Serializer):
     type = serializers.CharField(required=True)
     notes = serializers.CharField(max_length=512, required=False)
 
+    # Permission fields that may appear in the invitation data.
+    # Anything else (e.g. badgeclass_id, issuer_id, faculty_id, institution_id)
+    # is stripped so the parent entity cannot be overridden to another institution.
+    ALLOWED_DATA_FIELDS = {
+        "may_create",
+        "may_read",
+        "may_update",
+        "may_delete",
+        "may_award",
+        "may_sign",
+        "may_administrate_users",
+    }
+
     def validate(self, attrs):
         validated_data = super().validate(attrs)
         entity = validated_data["content_type"].get_object_for_this_type(entity_id=validated_data["object_id"])
         if not entity.has_permissions(self.context["request"].user, ["may_administrate_users"]):
             raise BadgrValidationError("You do not have permission to invite user for this entity.", 507)
         validated_data["object_id"] = entity.id
+
+        data = validated_data.get("data") or {}
+
+        # 1. Whitelist: only keep known permission fields, drop *_id and other dangerous fields.
+        sanitized_data = {k: v for k, v in data.items() if k in self.ALLOWED_DATA_FIELDS}
+
+        validated_data["data"] = sanitized_data
         return attrs
 
     def create(self, validated_data):
@@ -136,6 +156,19 @@ class UserProvisionmentSerializer(serializers.Serializer):
 
 
 class UserProvisionmentSerializerForEdit(serializers.Serializer):
+    # Permission fields that may appear in the invitation data.
+    # Anything else (e.g. badgeclass_id, issuer_id, faculty_id, institution_id)
+    # is stripped so the parent entity cannot be overridden to another institution.
+    ALLOWED_DATA_FIELDS = {
+        "may_create",
+        "may_read",
+        "may_update",
+        "may_delete",
+        "may_award",
+        "may_sign",
+        "may_administrate_users",
+    }
+
     data = serializers.JSONField()
 
     def update(self, instance, validated_data):
@@ -143,6 +176,13 @@ class UserProvisionmentSerializerForEdit(serializers.Serializer):
             raise BadgrValidationError("You cannot edit an invitation that has been rejected.", 508)
         if not instance.entity.has_permissions(self.context["request"].user, ["may_administrate_users"]):
             raise BadgrValidationError("You do not have permission to invite user for this entity.", 507)
+
+        data = validated_data.get("data") or {}
+
+        # 1. Whitelist: only keep known permission fields, drop *_id and other dangerous fields.
+        sanitized_data = {k: v for k, v in data.items() if k in self.ALLOWED_DATA_FIELDS}
+
+        validated_data["data"] = sanitized_data
         [setattr(instance, attr, validated_data.get(attr)) for attr in validated_data]
         instance.save()
         return instance
