@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [9.8.0] - 2026-12-09
+
+- fix: prevent mass assignment via provisionment data field (#418)
+- chore: removed unused version.py files
+- Compare emails lowered in Direct Award checks
+- Bump used setup-python action
+- Remove authentication requirement for teacher setup
+- chore: remove get_version function as it is not used anywhere
+- Remove semver dependency, replace with str.join
+- Add filter for public institution
+- Add permission check for viewing user provisionments
+- Add decorator to block students
+- Fix grade_achieved not being passed during direct award
+- Add institution type other
+- fix: use defusedxml to prevent xxe in uploaded SVGs (#398)
+- fix(graphql): guard currentUser/enrollment resolvers against anonymous users (#411)
+- chore: updated changelog
+
 ## [9.7.0] - 2026-11-23
 
 - EB-8 Update earned direct award email template with app store buttons (#374)
