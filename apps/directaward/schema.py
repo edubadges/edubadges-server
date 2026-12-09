@@ -74,7 +74,8 @@ class Query:
             da = DirectAward.objects.get(entity_id=id)
             user = info.context.user
             if da.eppn in user.eppns or (
-                da.recipient_email == user.email and da.bundle.identifier_type == DirectAwardBundle.IDENTIFIER_EMAIL
+                da.recipient_email.lower() == user.email.lower()
+                and da.bundle.identifier_type == DirectAwardBundle.IDENTIFIER_EMAIL
             ):
                 return da
 

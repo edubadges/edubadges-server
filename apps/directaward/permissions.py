@@ -7,5 +7,6 @@ class IsDirectAwardOwner(permissions.BasePermission):
 
         user = request.user
         return obj.eppn in user.eppns or (
-            obj.recipient_email == user.email and obj.bundle.identifier_type == DirectAwardBundle.IDENTIFIER_EMAIL
+            obj.recipient_email.lower() == user.email.lower()
+            and obj.bundle.identifier_type == DirectAwardBundle.IDENTIFIER_EMAIL
         )
