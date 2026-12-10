@@ -20,10 +20,18 @@ class DirectAwardTest(BadgrTestCase):
             "direct_awards": [
                 {"recipient_email": "some@email.com", "eppn": "some_eppn"},
                 {"recipient_email": "some@email2.com", "eppn": "some_eppn2"},
+                {
+                    "recipient_email": "some@email3.test",
+                    "eppn": "some_eppn3",
+                    "evidence_url": "https://www.example.test",
+                    "narrative": "excellence",
+                    "grade_achieved": "1701",
+                },
             ],
         }
         response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
         self.assertEqual(response.status_code, 201)
+        DirectAward.objects.get(grade_achieved="1701")
 
     def test_create_direct_award_bundle_failure_atomicity(self):
         teacher1 = self.setup_teacher(authenticate=True)
