@@ -83,6 +83,7 @@ services:
       timeout: 5s
       retries: 3
     volumes:
+      - ./docker/grant_test.sql:/docker-entrypoint-initdb.d/grant_test.sql:ro
       - db-data:/var/lib/mysql
       - db-tmp:/tmp
     networks:

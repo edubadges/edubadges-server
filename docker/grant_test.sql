@@ -1,0 +1,2 @@
+GRANT ALL PRIVILEGES ON test_badgr.* TO 'badgr'@'%';
+FLUSH PRIVILEGES;
