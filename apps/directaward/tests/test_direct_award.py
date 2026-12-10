@@ -15,7 +15,6 @@ class DirectAwardTest(BadgrTestCase):
         badgeclass = self.setup_badgeclass(issuer=issuer)
         post_data = {
             "badgeclass": badgeclass.entity_id,
-            "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
                 {"recipient_email": "some@email.com", "eppn": "some_eppn"},
@@ -52,7 +51,6 @@ class DirectAwardTest(BadgrTestCase):
         badgeclass = self.setup_badgeclass(issuer=issuer)
         post_data = {
             "badgeclass": badgeclass.entity_id,
-            "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
                 {"recipient_email": "some@email.com", "eppn": "some_eppn"},
@@ -124,7 +122,6 @@ class DirectAwardTest(BadgrTestCase):
 
         post_data = {
             "badgeclass": badgeclass.entity_id,
-            "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
                 {
