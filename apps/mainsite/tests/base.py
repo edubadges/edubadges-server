@@ -131,7 +131,7 @@ class SetupHelper:
 
     def setup_direct_award(self, badgeclass, **kwargs):
         if not kwargs.get("recipient_email", False):
-            kwargs["recipient_email"] = string_randomiser("some@amail.com", prefix=True)
+            kwargs["recipient_email"] = string_randomiser("some@amail.test", prefix=True)
         if not kwargs.get("eppn", False):
             kwargs["eppn"] = string_randomiser("eppn")
         if not kwargs.get("bundle", False):
