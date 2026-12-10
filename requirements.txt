@@ -75,9 +75,6 @@ cssselect==0.9.2
 tinycss==0.4
 # pycairo==1.19.1
 
-# Backport of Python 3.0 CSV package with Unicode support
-backports.csv==1.0.4
-
 # EncryptedCursorPagination dependencies
 more-itertools==2.5.0
 #more-itertools==8.12.0
