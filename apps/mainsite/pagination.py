@@ -1,6 +1,6 @@
-from collections import OrderedDict
+import itertools
 
-import more_itertools
+from collections import OrderedDict
 
 from cryptography.fernet import Fernet
 from django.conf import settings
@@ -17,7 +17,6 @@ class EncryptedCursorPagination(BasePagination):
 
     PIP Requirements:
       * cryptography
-      * more_itertools
 
     Usage:
       * Ordering field (default: 'pk') of model to be paginated must be unique, not null, and monotonically increasing
@@ -192,7 +191,7 @@ class EncryptedCursorPagination(BasePagination):
         assert len(padded_page) <= self.page_size + 1  # noqa: S101
 
         iterator = iter(padded_page)
-        page = more_itertools.take(self.page_size, iterator)
+        page = list(itertools.islice(iterator, self.page_size))
 
         extra_elem = None
         try:  # noqa: SIM105
