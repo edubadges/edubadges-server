@@ -142,6 +142,7 @@ class FacultySerializer(InternalValueErrorOverrideMixin, serializers.Serializer)
     image_dutch = ValidImageField(required=False)
     linkedin_org_identifier = serializers.CharField(max_length=254, required=False, allow_null=True, allow_blank=True)
     entity_id = StripTagsCharField(max_length=255, read_only=True)
+    institution = InstitutionSlugRelatedField(slug_field="entity_id", required=False)
     on_behalf_of = serializers.BooleanField(default=False, required=False)
     on_behalf_of_url = serializers.URLField(max_length=512, required=False, allow_null=True, allow_blank=True)
     on_behalf_of_display_name = serializers.CharField(max_length=512, required=False, allow_null=True, allow_blank=True)
@@ -184,6 +185,15 @@ class FacultySerializer(InternalValueErrorOverrideMixin, serializers.Serializer)
         return errors
 
     def update(self, instance, validated_data):
+        # Prevent moving a faculty to an institution the current user has no creation rights on
+        if "institution" in validated_data and validated_data["institution"].id != instance.institution.id:
+            request = self.context.get("request")
+            if request:
+                user_permissions = validated_data["institution"].get_permissions(request.user)
+                if not user_permissions.get("may_create"):
+                    raise BadgrValidationError(
+                        "You don't have the necessary permissions to move this faculty to the new institution", 100
+                    )
         [setattr(instance, attr, validated_data.get(attr)) for attr in validated_data]
         instance.save()
         return instance

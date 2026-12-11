@@ -6,6 +6,7 @@ from directaward.models import DirectAward
 from django.db.models import ProtectedError
 from django.urls import reverse
 from institution.models import Institution
+from institution.testfiles.helper import faculty_json
 from issuer.models import BadgeClass, Issuer
 from issuer.testfiles.helper import badgeclass_json, issuer_json
 from lti_edu.models import StudentsEnrolled
@@ -50,6 +51,158 @@ class IssuerAPITest(BadgrTestCase):
         self.assertEqual(400, response.status_code)
         self.assertEqual(str(response.data["fields"]["error_message"]), "You don't have the necessary permissions")
 
+    def test_may_not_move_issuer_to_other_institution(self):
+        """A user cannot move an issuer to a faculty at another institution."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+
+        # Issuer at institution A
+        faculty_a = self.setup_faculty(institution=teacher1.institution)
+        issuer = self.setup_issuer(faculty=faculty_a, created_by=teacher1)
+
+        # Faculty at institution B (different institution)
+        institution_b = self.setup_institution()
+        faculty_b = self.setup_faculty(institution=institution_b)
+
+        update_data = copy.deepcopy(issuer_json)
+        update_data["faculty"] = faculty_b.entity_id
+
+        response = self.client.put(
+            f"/issuer/edit/{issuer.entity_id}", json.dumps(update_data), content_type="application/json"
+        )
+        self.assertEqual(400, response.status_code)
+        self.assertEqual(
+            str(response.data["fields"]["error_message"]),
+            "You don't have the necessary permissions to move this issuer to the new faculty",
+        )
+
+    def test_may_update_issuer_same_institution(self):
+        """A user with may_update on the institution can update an issuer without changing the faculty."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+        faculty = self.setup_faculty(institution=teacher1.institution)
+        issuer = self.setup_issuer(faculty=faculty, created_by=teacher1)
+        update_data = {
+            "name_english": "Updated Issuer Name",
+            "name_dutch": "Bijgewerkte Uitgever Naam",
+            "description_english": "Updated description",
+            "description_dutch": "Bijgewerkte beschrijving",
+            "url_english": "https://updated.example.com",
+            "url_dutch": "https://bijgewerkt.example.nl",
+            "email": "updated@testies.test",
+            "faculty": faculty.entity_id,
+        }
+        response = self.client.put(
+            f"/issuer/edit/{issuer.entity_id}", json.dumps(update_data), content_type="application/json"
+        )
+        self.assertEqual(200, response.status_code)
+        issuer.refresh_from_db()
+        self.assertEqual(issuer.name_english, "Updated Issuer Name")
+        self.assertEqual(issuer.faculty.id, faculty.id)
+
+    def test_may_update_faculty_same_institution(self):
+        """A user with may_update on the institution can update a faculty without changing the institution."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+        faculty = self.setup_faculty(institution=teacher1.institution)
+
+        update_data = copy.deepcopy(faculty_json)
+        update_data["name_english"] = "Updated Faculty Name"
+        update_data["name_dutch"] = "Bijgewerkte Faculteit Naam"
+        update_data["description_english"] = "Updated description"
+        update_data["description_dutch"] = "Bijgewerkte beschrijving"
+
+        response = self.client.put(
+            f"/institution/faculties/edit/{faculty.entity_id}",
+            json.dumps(update_data),
+            content_type="application/json",
+        )
+        self.assertEqual(200, response.status_code)
+        faculty.refresh_from_db()
+        self.assertEqual(faculty.name_english, "Updated Faculty Name")
+        self.assertEqual(faculty.institution.id, teacher1.institution.id)
+
+    def test_may_not_move_faculty_to_other_institution(self):
+        """A user cannot move a faculty to an institution at another institution."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+
+        # Faculty at institution A
+        faculty_a = self.setup_faculty(institution=teacher1.institution)
+
+        # Institution B (different institution)
+        institution_b = self.setup_institution()
+
+        update_data = copy.deepcopy(faculty_json)
+        update_data["institution"] = institution_b.entity_id
+
+        response = self.client.put(
+            f"/institution/faculties/edit/{faculty_a.entity_id}",
+            json.dumps(update_data),
+            content_type="application/json",
+        )
+        self.assertEqual(400, response.status_code)
+        self.assertEqual(
+            str(response.data["fields"]["error_message"]),
+            "You don't have the necessary permissions to move this faculty to the new institution",
+        )
+
+    def test_may_update_badgeclass_same_issuer(self):
+        """A user with may_update on the issuer can update a badgeclass without changing the issuer."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        faculty = self.setup_faculty(institution=teacher1.institution)
+        issuer = self.setup_issuer(faculty=faculty, created_by=teacher1)
+        self.setup_staff_membership(teacher1, issuer, may_update=True)
+        badgeclass = self.setup_badgeclass(issuer=issuer)
+
+        update_data = copy.deepcopy(badgeclass_json)
+        update_data["issuer"] = issuer.entity_id
+        update_data["badge_class_type"] = BadgeClass.BADGE_CLASS_TYPE_REGULAR
+        update_data["name"] = "Updated Badgeclass Name"
+        update_data["description"] = "Updated description"
+
+        response = self.client.put(
+            f"/issuer/badgeclasses/edit/{badgeclass.entity_id}",
+            json.dumps(update_data),
+            content_type="application/json",
+        )
+        self.assertEqual(200, response.status_code)
+        badgeclass.refresh_from_db()
+        self.assertEqual(badgeclass.name, "Updated Badgeclass Name")
+        self.assertEqual(badgeclass.issuer.id, issuer.id)
+
+    def test_may_not_move_badgeclass_to_other_issuer(self):
+        """A user cannot move a badgeclass to an issuer at another institution (fix for Bevinding 2a)."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+
+        # Issuer at institution A
+        faculty_a = self.setup_faculty(institution=teacher1.institution)
+        issuer_a = self.setup_issuer(faculty=faculty_a, created_by=teacher1)
+        badgeclass = self.setup_badgeclass(issuer=issuer_a)
+
+        # Issuer at institution B (different institution)
+        institution_b = self.setup_institution()
+        faculty_b = self.setup_faculty(institution=institution_b)
+        issuer_b = self.setup_issuer(faculty=faculty_b, created_by=teacher1)
+
+        update_data = copy.deepcopy(badgeclass_json)
+        update_data["issuer"] = issuer_b.entity_id
+        update_data["badge_class_type"] = BadgeClass.BADGE_CLASS_TYPE_REGULAR
+
+        response = self.client.put(
+            f"/issuer/badgeclasses/edit/{badgeclass.entity_id}",
+            json.dumps(update_data),
+            content_type="application/json",
+        )
+        self.assertEqual(400, response.status_code)
+        self.assertEqual(
+            str(response.data["fields"]["error_message"]),
+            "You don't have the necessary permissions to move this badgeclass to the new issuer",
+        )
+
+
+class IssuerPublicAPITest(BadgrTestCase):
     def test_create_badgeclass(self):
         teacher1 = self.setup_teacher(authenticate=True)
         faculty = self.setup_faculty(institution=teacher1.institution)

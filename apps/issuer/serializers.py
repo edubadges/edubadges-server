@@ -133,6 +133,15 @@ class IssuerSerializer(
         raise BadgrValidationError("You don't have the necessary permissions", 100)
 
     def update(self, instance, validated_data):
+        # Prevent moving an issuer to a faculty the current user has no creation rights on
+        if "faculty" in validated_data and validated_data["faculty"].id != instance.faculty.id:
+            request = self.context.get("request")
+            if request:
+                user_permissions = validated_data["faculty"].get_permissions(request.user)
+                if not user_permissions.get("may_create"):
+                    raise BadgrValidationError(
+                        "You don't have the necessary permissions to move this issuer to the new faculty", 100
+                    )
         [setattr(instance, attr, validated_data.get(attr)) for attr in validated_data]
         self.save_extensions(validated_data, instance)
         if not instance.badgrapp_id:
@@ -354,6 +363,15 @@ class BadgeClassSerializer(
             extension.save()
 
     def update(self, instance, validated_data):
+        # Prevent moving a badgeclass to an issuer the current user has no creation rights on
+        if "issuer" in validated_data and validated_data["issuer"].id != instance.issuer.id:
+            request = self.context.get("request")
+            if request:
+                user_permissions = validated_data["issuer"].get_permissions(request.user)
+                if not user_permissions.get("may_create"):
+                    raise BadgrValidationError(
+                        "You don't have the necessary permissions to move this badgeclass to the new issuer", 100
+                    )
         has_unrevoked_assertions = (
             instance.assertions and len([ass for ass in instance.assertions if not ass.revoked]) > 0
         )
