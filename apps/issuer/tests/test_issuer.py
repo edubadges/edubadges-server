@@ -201,8 +201,6 @@ class IssuerAPITest(BadgrTestCase):
             "You don't have the necessary permissions to move this badgeclass to the new issuer",
         )
 
-
-class IssuerPublicAPITest(BadgrTestCase):
     def test_create_badgeclass(self):
         teacher1 = self.setup_teacher(authenticate=True)
         faculty = self.setup_faculty(institution=teacher1.institution)

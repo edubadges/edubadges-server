@@ -362,7 +362,7 @@ class BadgeClassSerializer(
             )
             extension.save()
 
-    def update(self, instance, validated_data):
+    def _check_new_issuer_permissions(self, validated_data, instance):
         # Prevent moving a badgeclass to an issuer the current user has no creation rights on
         if "issuer" in validated_data and validated_data["issuer"].id != instance.issuer.id:
             request = self.context.get("request")
@@ -372,6 +372,9 @@ class BadgeClassSerializer(
                     raise BadgrValidationError(
                         "You don't have the necessary permissions to move this badgeclass to the new issuer", 100
                     )
+
+    def update(self, instance, validated_data):
+        self._check_new_issuer_permissions(validated_data, instance)
         has_unrevoked_assertions = (
             instance.assertions and len([ass for ass in instance.assertions if not ass.revoked]) > 0
         )
