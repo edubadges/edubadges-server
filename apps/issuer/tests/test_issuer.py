@@ -308,7 +308,7 @@ class IssuerAPITest(BadgrTestCase):
         self.assertEqual(issuer_response.status_code, 204)
         self.assertTrue(self.instance_is_removed(badgeclass))
         self.assertTrue(self.instance_is_removed(issuer))
-        self.assertEqual(faculty.cached_issuers().__len__(), 0)
+        self.assertEqual(len(faculty.cached_issuers()), 0)
 
     def test_enroll_and_award_badge(self):
         teacher1 = self.setup_teacher()
@@ -437,46 +437,6 @@ class IssuerPublicAPITest(BadgrTestCase):
         self.assertEqual(response.data["validated_name"], assertion.get_validated_name())
 
 
-# class IssuerExtensionsTest(BadgrTestCase):
-#
-#     TODO: this test cannot run, because you cannot verify extensions as their @context is hosted on the same machine  # noqa: E501, FIX002, TD002, TD003
-#     def test_create_edit_remove_issuer_extensions(self):
-#         teacher1 = self.setup_teacher(authenticate=True)
-#         self.setup_staff_membership(teacher1, teacher1.institution, may_create=True, may_read=True, may_update=True)  # noqa: E501
-#         faculty = self.setup_faculty(institution=teacher1.institution)
-#         issuer_json['faculty'] = faculty.entity_id
-#         response = self.client.post('/issuer/create', json.dumps(issuer_json), content_type='application/json')  # noqa: E501
-#         issuer = Issuer.objects.get(entity_id=response.data['entity_id'])
-#         self.assertEqual(issuer.extension_items.__len__(), 1)
-#         extensions = issuer_json.pop('extensions')
-#         issuer_json['extensions'] = {}
-#         response = self.client.put('/issuer/edit/{}'.format(issuer.entity_id), json.dumps(issuer_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(issuer.extension_items.__len__(), 0)
-#         issuer_json['extensions'] = extensions
-#         response = self.client.put('/issuer/edit/{}'.format(issuer.entity_id), json.dumps(issuer_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(issuer.extension_items.__len__(), 1)
-#
-#     TODO: this test cannot run, because you cannot verify extensions as their @context is hosted on the same machine  # noqa: E501, FIX002, TD002, TD003
-#     def test_create_edit_remove_badgeclass_extensions(self):
-#         teacher1 = self.setup_teacher(authenticate=True)
-#         self.setup_staff_membership(teacher1, teacher1.institution, may_create=True, may_read=True, may_update=True)  # noqa: E501
-#         faculty = self.setup_faculty(institution=teacher1.institution)
-#         issuer = self.setup_issuer(faculty=faculty, created_by=teacher1)
-#         badgeclass_json['issuer'] = issuer.entity_id
-#         response = self.client.post('/issuer/badgeclasses/create', json.dumps(badgeclass_json), content_type='application/json')  # noqa: E501
-#         badgeclass = BadgeClass.objects.get(entity_id=response.data['entity_id'])
-#         self.assertEqual(badgeclass.extension_items.__len__(), 2)
-#         ects_extension = badgeclass_json['extensions'].pop('extensions:ECTSExtension')
-#         response = self.client.put('/issuer/badgeclasses/edit/{}'.format(badgeclass.entity_id), json.dumps(badgeclass_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(badgeclass.extension_items.__len__(), 1)
-#         badgeclass_json['extensions']['extensions:ECTSExtension'] = ects_extension
-#         response = self.client.put('/issuer/badgeclasses/edit/{}'.format(badgeclass.entity_id), json.dumps(badgeclass_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(badgeclass.extension_items.__len__(), 2)
-#
-#     def test_institution_vars_end_up_in_issuer_json_as_extensions(self):
-#         pass
-
-
 class IssuerModelsTest(BadgrTestCase):
     def test_issuer_uniqueness_constraint(self):
         """Checks if uniquness constraints on name trigger for Issuers"""
@@ -525,8 +485,8 @@ class IssuerModelsTest(BadgrTestCase):
         self.assertTrue(self.instance_is_removed(issuer))
         self.assertTrue(self.instance_is_removed(badgeclass))
         self.assertTrue(self.instance_is_removed(staff))
-        self.assertEqual(teacher1.cached_badgeclass_staffs().__len__(), 0)
-        self.assertEqual(faculty.cached_issuers().__len__(), 0)
+        self.assertEqual(len(teacher1.cached_badgeclass_staffs()), 0)
+        self.assertEqual(len(faculty.cached_issuers()), 0)
 
     def test_recursive_archiving(self):
         """test archiving from Faculty down to Badgeclass and the uniqueness constraints on name that go with it"""
@@ -547,10 +507,10 @@ class IssuerModelsTest(BadgrTestCase):
         self.assertTrue(self.reload_from_db(issuer).archived)
         self.assertTrue(self.reload_from_db(badgeclass).archived)
         self.assertTrue(self.instance_is_removed(staff))
-        self.assertEqual(teacher1.cached_badgeclass_staffs().__len__(), 0)
-        self.assertEqual(faculty.cached_issuers().__len__(), 1)
-        self.assertEqual(issuer.cached_badgeclasses().__len__(), 1)
-        self.assertEqual(teacher1.institution.cached_faculties().__len__(), 1)
+        self.assertEqual(len(teacher1.cached_badgeclass_staffs()), 0)
+        self.assertEqual(len(faculty.cached_issuers()), 1)
+        self.assertEqual(len(issuer.cached_badgeclasses()), 1)
+        self.assertEqual(len(teacher1.institution.cached_faculties()), 1)
 
     def test_badgeinstance_get_json(self):
         teacher1 = self.setup_teacher()

@@ -432,7 +432,7 @@ class BadgeClassSerializer(
 
     def validate_alignments(self, alignments):
         alignment_max = 8
-        if alignments.__len__() >= alignment_max:
+        if len(alignments) >= alignment_max:
             raise BadgrValidationFieldError(
                 "alignments",
                 f"There are too many Related educational framework objects, the maximum is {alignment_max!s}.",

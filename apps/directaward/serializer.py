@@ -97,7 +97,7 @@ class DirectAwardBundleSerializer(serializers.Serializer):
 
             with transaction.atomic():
                 direct_award_bundle = DirectAwardBundle.objects.create(
-                    initial_total=direct_awards.__len__(), **validated_data
+                    initial_total=len(direct_awards), **validated_data
                 )
                 direct_award_bundle.badgeclass.remove_cached_data(["cached_direct_awards"])
                 direct_award_bundle.badgeclass.remove_cached_data(["cached_direct_award_bundles"])

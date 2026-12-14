@@ -119,7 +119,7 @@ class InstitutionTest(BadgrTestCase):
         self.assertTrue(self.instance_is_removed(faculty))
         self.assertTrue(self.instance_is_removed(issuer))
         self.assertTrue(self.instance_is_removed(badgeclass))
-        self.assertEqual(teacher1.institution.cached_faculties().__len__(), 0)
+        self.assertEqual(len(teacher1.institution.cached_faculties()), 0)
 
 
 class InstitutionModelsTest(BadgrTestCase):

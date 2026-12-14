@@ -435,7 +435,7 @@ class BadgeuserProvisionmentTest(BadgrTestCase):
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(response.data.__len__(), 4)
+        self.assertEqual(len(response.data), 4)
 
 
 class BadgeuserTermsTest(BadgrTestCase):
@@ -553,10 +553,10 @@ class BadgeuserGraphqlTest(BadgrTestCase):
         faculty = self.setup_faculty(institution=teacher1.institution)
         issuer = self.setup_issuer(created_by=teacher1, faculty=faculty)
         badgeclass = self.setup_badgeclass(issuer=issuer)
-        self.assertEqual(institution.cached_userprovisionments().__len__(), 0)
-        self.assertEqual(faculty.cached_userprovisionments().__len__(), 0)
-        self.assertEqual(issuer.cached_userprovisionments().__len__(), 0)
-        self.assertEqual(badgeclass.cached_userprovisionments().__len__(), 0)
+        self.assertEqual(len(institution.cached_userprovisionments()), 0)
+        self.assertEqual(len(faculty.cached_userprovisionments()), 0)
+        self.assertEqual(len(issuer.cached_userprovisionments()), 0)
+        self.assertEqual(len(badgeclass.cached_userprovisionments()), 0)
         invitation_json = {
             "content_type": ContentType.objects.get_for_model(institution).pk,
             "object_id": institution.entity_id,
@@ -581,10 +581,10 @@ class BadgeuserGraphqlTest(BadgrTestCase):
         invitation_json["object_id"] = badgeclass.entity_id
         invitation_json["email"] = new_teacher4.email
         self.client.post("/user/provision/create", [invitation_json], content_type="application/json")
-        self.assertEqual(institution.cached_userprovisionments().__len__(), 1)
-        self.assertEqual(faculty.cached_userprovisionments().__len__(), 1)
-        self.assertEqual(issuer.cached_userprovisionments().__len__(), 1)
-        self.assertEqual(badgeclass.cached_userprovisionments().__len__(), 1)
+        self.assertEqual(len(institution.cached_userprovisionments()), 1)
+        self.assertEqual(len(faculty.cached_userprovisionments()), 1)
+        self.assertEqual(len(issuer.cached_userprovisionments()), 1)
+        self.assertEqual(len(badgeclass.cached_userprovisionments()), 1)
         query = "query foo {institutions {userprovisionments {entityId}}}"
         response = self.graphene_post(teacher1, query)
         self.assertTrue(bool(response["data"]["institutions"][0]["userprovisionments"][0]["entityId"]))

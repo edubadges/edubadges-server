@@ -147,13 +147,13 @@ class IssuerType(
         return self.description
 
     def resolve_assertion_count(self, info):
-        return self.cached_assertions().__len__()
+        return len(self.cached_assertions())
 
     def resolve_badgeclasses(self, info):
         return self.get_badgeclasses(info.context.user, ["may_read"])
 
     def resolve_badgeclass_count(self, info):
-        return self.get_badgeclasses(info.context.user, ["may_read"]).__len__()
+        return len(self.get_badgeclasses(info.context.user, ["may_read"]))
 
     def resolve_public_badgeclasses(self, info):
         return [bc for bc in self.cached_badgeclasses() if not bc.is_private]
@@ -162,7 +162,7 @@ class IssuerType(
         return self.badgeclasses_count
 
     def resolve_pending_enrollment_count(self, info):
-        return self.cached_pending_enrollments().__len__()
+        return len(self.cached_pending_enrollments())
 
     def resolve_has_unrevoked_assertions(self, info):
         return any([assertion.revoked is False for assertion in self.assertions])  # noqa: C419
@@ -475,7 +475,7 @@ class Query:
         badge_classes = [
             bc
             for bc in BadgeClass.objects.filter(archived=False).filter(issuer__faculty__institution=user.institution)
-            if bc.has_permissions(info.context.user, ["may_award"]) and bc.cached_pending_enrollments().__len__() > 0
+            if bc.has_permissions(info.context.user, ["may_award"]) and len(bc.cached_pending_enrollments()) > 0
         ]
         return badge_classes
 

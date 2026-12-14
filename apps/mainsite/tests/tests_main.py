@@ -31,7 +31,7 @@ class MainGrapheneTest(BadgrTestCase):
         assertions_entity_ids_1 = [
             edge["node"]["entityId"] for edge in response["data"]["badgeClass"]["assertionsPaginated"]["edges"]
         ]
-        self.assertEqual(assertions_entity_ids_1.__len__(), 2)
+        self.assertEqual(len(assertions_entity_ids_1), 2)
         query = (
             "query foo{"
             'badgeClass(id: "' + badgeclass.entity_id + '") { '
@@ -51,5 +51,5 @@ class MainGrapheneTest(BadgrTestCase):
         assertions_entity_ids_2 = [
             edge["node"]["entityId"] for edge in response["data"]["badgeClass"]["assertionsPaginated"]["edges"]
         ]
-        self.assertEqual(assertions_entity_ids_2.__len__(), 3)
+        self.assertEqual(len(assertions_entity_ids_2), 3)
         self.assertFalse(all(entity_id in assertions_entity_ids_1 for entity_id in assertions_entity_ids_2))

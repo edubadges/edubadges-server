@@ -268,7 +268,7 @@ class ObjectPermissionTests(BadgrTestCase):
             f"/staff-membership/faculty/change/{staff.entity_id}", content_type="application/json"
         )
         self.assertTrue(response.status_code == HTTPStatus.NO_CONTENT)
-        self.assertEqual(faculty1.staff_items.__len__(), 0)
+        self.assertEqual(len(faculty1.staff_items), 0)
 
     def test_may_not_remove_last_institution_staff_membership(self):
         teacher1 = self.setup_teacher(authenticate=True)
