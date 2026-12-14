@@ -119,10 +119,6 @@ class UserProvisionment(BaseAuditedModel, BaseVersionedEntity, CacheModel):
         self.object_id = entity.pk
         self.save()
 
-    # @property
-    # def acceptance_link(self):
-    #     return OriginSetting.HTTP + reverse('user_provision_accept', kwargs={'entity_id': self.entity_id})  # noqa: E501
-
     def send_email(self):
         """Send the invitation email to the recipient"""
         try:
