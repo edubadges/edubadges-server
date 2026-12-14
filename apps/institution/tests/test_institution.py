@@ -1,17 +1,17 @@
 from institution.models import Institution
-from institution.testfiles.helper import faculty_json, institution_json
+from institution.testfiles.helper import institution_json
 from mainsite.exceptions import BadgrValidationFieldError
 from mainsite.tests import BadgrTestCase
 
 
 class InstitutionTest(BadgrTestCase):
-    def test_create_faculty(self):
-        teacher1 = self.setup_teacher(authenticate=True)
-        self.setup_staff_membership(teacher1, teacher1.institution, may_create=True)
-        response = self.client.post(
-            "/institution/faculties/create", data=json.dumps(faculty_json), content_type="application/json"
-        )
-        self.assertEqual(response.status_code, 201)
+    def setUp(self):
+        self.faculty_data = {
+            "name_english": "Faculty Name",
+            "description_english": "Description English",
+            "name_dutch": "Faculteit Naam",
+            "description_dutch": "Beschrijving Nederlands",
+        }
 
     def test_edit_institution(self):
         teacher1 = self.setup_teacher(authenticate=True)
@@ -41,6 +41,61 @@ class InstitutionTest(BadgrTestCase):
         self.assertTrue(response.data[0]["valid"])
         response = self.client.post("/institution/check", data=["NOT EXIST"], content_type="application/json")
         self.assertFalse(response.data[0]["valid"])
+
+    def test_create_faculty(self):
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_create=True)
+        response = self.client.post(
+            "/institution/faculties/create", data=self.faculty_data, content_type="application/json"
+        )
+        self.assertEqual(response.status_code, 201)
+
+    def test_may_update_faculty_same_institution(self):
+        """A user with may_update on the institution can update a faculty."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+        faculty = self.setup_faculty(institution=teacher1.institution)
+
+        update_data = self.faculty_data
+        update_data["name_english"] = "Updated Faculty Name"
+        update_data["name_dutch"] = "Bijgewerkte Faculteit Naam"
+        update_data["description_english"] = "Updated description"
+        update_data["description_dutch"] = "Bijgewerkte beschrijving"
+
+        response = self.client.put(
+            f"/institution/faculties/edit/{faculty.entity_id}",
+            data=update_data,
+            content_type="application/json",
+        )
+        self.assertEqual(200, response.status_code)
+        faculty.refresh_from_db()
+        self.assertEqual(faculty.name_english, "Updated Faculty Name")
+        self.assertEqual(faculty.institution.id, teacher1.institution.id)
+
+    def test_may_not_move_faculty_to_other_institution(self):
+        """A user cannot move a faculty to an institution at another institution."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+
+        # Faculty at institution A
+        faculty_a = self.setup_faculty(institution=teacher1.institution)
+
+        # Institution B (different institution)
+        institution_b = self.setup_institution()
+
+        update_data = self.faculty_data
+        update_data["institution"] = institution_b.entity_id
+
+        response = self.client.put(
+            f"/institution/faculties/edit/{faculty_a.entity_id}",
+            data=update_data,
+            content_type="application/json",
+        )
+        self.assertEqual(400, response.status_code)
+        self.assertEqual(
+            str(response.data["fields"]["error_message"]),
+            "You are not allowed to update institution data of any faculty",
+        )
 
     def test_faculty_delete(self):
         """Test recursive faculty deletion"""
