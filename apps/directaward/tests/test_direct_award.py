@@ -18,12 +18,20 @@ class DirectAwardTest(BadgrTestCase):
             "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
-                {"recipient_email": "some@email.com", "eppn": "some_eppn"},
-                {"recipient_email": "some@email2.com", "eppn": "some_eppn2"},
+                {"recipient_email": "some@email.test", "eppn": "some_eppn"},
+                {"recipient_email": "some@email2.test", "eppn": "some_eppn2"},
+                {
+                    "recipient_email": "some@email3.test",
+                    "eppn": "some_eppn3",
+                    "evidence_url": "https://www.example.test",
+                    "narrative": "excellence",
+                    "grade_achieved": "1701",
+                },
             ],
         }
         response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
         self.assertEqual(response.status_code, 201)
+        DirectAward.objects.get(grade_achieved="1701")
 
     def test_create_direct_award_bundle_failure_atomicity(self):
         teacher1 = self.setup_teacher(authenticate=True)
@@ -35,8 +43,8 @@ class DirectAwardTest(BadgrTestCase):
         post_data = {
             "badgeclass": badgeclass.entity_id,
             "direct_awards": [
-                {"recipient_email": "some@email.com", "eppn": "unique_eppn"},
-                {"recipient_email": "some@email2.com", "eppn": "duplicate_eppn"},
+                {"recipient_email": "some@email.test", "eppn": "unique_eppn"},
+                {"recipient_email": "some@email2.test", "eppn": "duplicate_eppn"},
             ],
         }
         response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
@@ -55,8 +63,8 @@ class DirectAwardTest(BadgrTestCase):
             "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
-                {"recipient_email": "some@email.com", "eppn": "some_eppn"},
-                {"recipient_email": "some@email2.com", "eppn": "some_eppn2"},
+                {"recipient_email": "some@email.test", "eppn": "some_eppn"},
+                {"recipient_email": "some@email2.test", "eppn": "some_eppn2"},
             ],
         }
         response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
@@ -128,7 +136,7 @@ class DirectAwardTest(BadgrTestCase):
             "notify_recipients": True,
             "direct_awards": [
                 {
-                    "recipient_email": "john@example.com",
+                    "recipient_email": "john@example.test",
                     "eppn": "john_eppn",
                     "first_name": "John",
                     "surname": "Doe",
