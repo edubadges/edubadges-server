@@ -96,7 +96,7 @@ class DirectAward(BaseAuditedModel, BaseVersionedEntity, CacheModel):
                 )
 
         elif self.bundle.identifier_type == DirectAwardBundle.IDENTIFIER_EMAIL:  # noqa: SIM102
-            if self.recipient_email != recipient.email:
+            if self.recipient_email.lower() != recipient.email.lower():
                 raise BadgrValidationError(
                     "Cannot award, email does not match",
                     999,

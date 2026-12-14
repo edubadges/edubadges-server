@@ -18,12 +18,20 @@ class DirectAwardTest(BadgrTestCase):
             "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
-                {"recipient_email": "some@email.com", "eppn": "some_eppn"},
-                {"recipient_email": "some@email2.com", "eppn": "some_eppn2"},
+                {"recipient_email": "some@email.test", "eppn": "some_eppn"},
+                {"recipient_email": "some@email2.test", "eppn": "some_eppn2"},
+                {
+                    "recipient_email": "some@email3.test",
+                    "eppn": "some_eppn3",
+                    "evidence_url": "https://www.example.test",
+                    "narrative": "excellence",
+                    "grade_achieved": "1701",
+                },
             ],
         }
         response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
         self.assertEqual(response.status_code, 201)
+        DirectAward.objects.get(grade_achieved="1701")
 
     def test_create_direct_award_bundle_failure_atomicity(self):
         teacher1 = self.setup_teacher(authenticate=True)
@@ -35,8 +43,8 @@ class DirectAwardTest(BadgrTestCase):
         post_data = {
             "badgeclass": badgeclass.entity_id,
             "direct_awards": [
-                {"recipient_email": "some@email.com", "eppn": "unique_eppn"},
-                {"recipient_email": "some@email2.com", "eppn": "duplicate_eppn"},
+                {"recipient_email": "some@email.test", "eppn": "unique_eppn"},
+                {"recipient_email": "some@email2.test", "eppn": "duplicate_eppn"},
             ],
         }
         response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
@@ -55,8 +63,8 @@ class DirectAwardTest(BadgrTestCase):
             "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
-                {"recipient_email": "some@email.com", "eppn": "some_eppn"},
-                {"recipient_email": "some@email2.com", "eppn": "some_eppn2"},
+                {"recipient_email": "some@email.test", "eppn": "some_eppn"},
+                {"recipient_email": "some@email2.test", "eppn": "some_eppn2"},
             ],
         }
         response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
@@ -88,6 +96,64 @@ class DirectAwardTest(BadgrTestCase):
         )
         # test that enrollment was removed
         self.assertFalse(StudentsEnrolled.objects.filter(pk=enrollment.pk).exists())
+
+    def test_accept_direct_award_from_bundle_email_different_casing(self):
+        institution = self.setup_institution(identifier="some_home")
+        teacher1 = self.setup_teacher(authenticate=True, institution=institution)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_award=True)
+        faculty = self.setup_faculty(institution=teacher1.institution)
+        issuer = self.setup_issuer(created_by=teacher1, faculty=faculty)
+        badgeclass = self.setup_badgeclass(issuer=issuer)
+
+        post_data = {
+            "badgeclass": badgeclass.entity_id,
+            "notify_recipients": False,
+            "identifier_type": "email",
+            "direct_awards": [
+                {"recipient_email": "SOME@EMAIL.TEST", "first_name": "Who", "surname": "What"},
+                {"recipient_email": "other@email.test", "first_name": "Why", "surname": "Because"},
+            ],
+        }
+        response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
+        self.assertEqual(response.status_code, 201)
+
+        with self.subTest("Student lower case email"):
+            student = self.setup_student(
+                authenticate=True,
+                affiliated_institutions=[teacher1.institution],
+                email="some@email.test",
+            )
+            student.add_affiliations([{"eppn": "who_eppn", "schac_home": "some_home"}])
+            terms = badgeclass._get_terms()
+            accept_terms_body = [{"terms_entity_id": terms.entity_id, "accepted": True}]
+            self.client.post("/user/terms/accept", json.dumps(accept_terms_body), content_type="application/json")
+
+            direct_award = DirectAward.objects.get(recipient_email="SOME@EMAIL.TEST")
+            response = self.client.post(
+                f"/directaward/accept/{direct_award.entity_id}",
+                json.dumps({"accept": True}),
+                content_type="application/json",
+            )
+            self.assertEqual(response.status_code, 201)
+
+        with self.subTest("Student upper case email"):
+            student = self.setup_student(
+                authenticate=True,
+                affiliated_institutions=[teacher1.institution],
+                email="OTHER@EMAIL.TEST",
+            )
+            student.add_affiliations([{"eppn": "other_eppn", "schac_home": "some_home"}])
+            terms = badgeclass._get_terms()
+            accept_terms_body = [{"terms_entity_id": terms.entity_id, "accepted": True}]
+            self.client.post("/user/terms/accept", json.dumps(accept_terms_body), content_type="application/json")
+
+            direct_award = DirectAward.objects.get(recipient_email="other@email.test")
+            response = self.client.post(
+                f"/directaward/accept/{direct_award.entity_id}",
+                json.dumps({"accept": True}),
+                content_type="application/json",
+            )
+            self.assertEqual(response.status_code, 201)
 
     def test_accept_direct_award_failures(self):
         institution = self.setup_institution(identifier="right_home")
@@ -128,7 +194,7 @@ class DirectAwardTest(BadgrTestCase):
             "notify_recipients": True,
             "direct_awards": [
                 {
-                    "recipient_email": "john@example.com",
+                    "recipient_email": "john@example.test",
                     "eppn": "john_eppn",
                     "first_name": "John",
                     "surname": "Doe",
