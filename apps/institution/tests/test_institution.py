@@ -6,6 +6,7 @@ from mainsite.tests import BadgrTestCase
 
 class InstitutionTest(BadgrTestCase):
     def setUp(self):
+        super().setUp()
         self.faculty_data = {
             "name_english": "Faculty Name",
             "description_english": "Description English",
