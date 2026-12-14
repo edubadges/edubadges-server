@@ -144,7 +144,7 @@ class IssuerAPITest(BadgrTestCase):
         self.assertEqual(400, response.status_code)
         self.assertEqual(
             str(response.data["fields"]["error_message"]),
-            "You don't have the necessary permissions to move this faculty to the new institution",
+            "You are not allowed to update institution data of any faculty",
         )
 
     def test_may_update_badgeclass_same_issuer(self):

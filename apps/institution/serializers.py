@@ -185,15 +185,9 @@ class FacultySerializer(InternalValueErrorOverrideMixin, serializers.Serializer)
         return errors
 
     def update(self, instance, validated_data):
-        # Prevent moving a faculty to an institution the current user has no creation rights on
-        if "institution" in validated_data and validated_data["institution"].id != instance.institution.id:
-            request = self.context.get("request")
-            if request:
-                user_permissions = validated_data["institution"].get_permissions(request.user)
-                if not user_permissions.get("may_create"):
-                    raise BadgrValidationError(
-                        "You don't have the necessary permissions to move this faculty to the new institution", 100
-                    )
+        # Prevent moving a faculty to another institution
+        if "institution" in validated_data:
+            raise BadgrValidationError("You are not allowed to update institution data of any faculty", 100)
         [setattr(instance, attr, validated_data.get(attr)) for attr in validated_data]
         instance.save()
         return instance
