@@ -108,7 +108,7 @@ class ImpersonateUser(APIView):
         user = BadgeUser.objects.get(pk=kwargs["id"])
         social_account = user.get_social_account()
         get_adapter(self.request).logout(self.request)
-        sociallogin = SocialLogin(account=social_account, email_addresses=[email for email in user.email_items])  # noqa: C416
+        sociallogin = SocialLogin(account=social_account, email_addresses=[email for email in user.cached_emails()])  # noqa: C416
         sociallogin.user = user
         badgr_app = BadgrApp.objects.filter(pk=user.badgrapp_id).first()
         if not badgr_app:
