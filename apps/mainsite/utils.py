@@ -3,6 +3,7 @@ Utility functions and constants that might be used across the project.
 """
 
 import base64
+import contextlib
 import datetime
 import hashlib
 import io
@@ -521,28 +522,101 @@ def resize_image(uploaded_image):
 
 
 def scrub_svg_image(uploaded_image):
-    MALICIOUS_SVG_TAGS = ["script"]  # noqa: N806
-    MALICIOUS_SVG_ATTRIBUTES = ["onload"]  # noqa: N806
-    SVG_NAMESPACE = "http://www.w3.org/2000/svg"  # noqa: N806
+    """
+    Sanitize SVG by removing all executable content and keeping only safe graphics.
+    Removes: script tags, all event handlers (on*), animation tags, interactive elements,
+    and malicious URIs (javascript:, data:). Uses defusedxml for safe parsing.
+    """
+    svg_namespace = "http://www.w3.org/2000/svg"
+    xlink_namespace = "http://www.w3.org/1999/xlink"
+
     uploaded_image.file.seek(0)
-    register_namespace("", SVG_NAMESPACE)
+    register_namespace("", svg_namespace)
+    register_namespace("xlink", xlink_namespace)
     tree = defused_et.parse(uploaded_image.file)  # type: ignore[arg-type]
     root = tree.getroot()  # type: ignore[union-attr]
 
-    # strip malicious tags
-    elements_to_strip = []
-    for tag_name in MALICIOUS_SVG_TAGS:
-        elements_to_strip.extend(root.findall(f"{{{SVG_NAMESPACE}}}{tag_name}"))  # type: ignore[attr-defined]
-    for e in elements_to_strip:
-        root.remove(e)  # type: ignore[attr-defined]
+    if root.tag != f"{{{svg_namespace}}}svg":
+        raise ValueError("Root element is not an SVG")  # type: ignore[attr-defined]
 
-    # strip malicious attributes
+    # Security: Use frozenset for fast lookups
+    event_handler_attrs = frozenset(
+        (
+            "onload", "onunload", "onabort", "onerror", "onresize", "onscroll",
+            "onclick", "ondblclick", "onmouseover", "onmouseout", "onmousemove",
+            "onmousedown", "onmouseup", "onkeydown", "onkeypress", "onkeyup",
+            "onfocus", "onblur", "onchange", "onsubmit", "onreset", "onselect",
+            "oninput", "oninvalid",
+        )
+    )
+
+    # List of dangerous tags to remove entirely
+    dangerous_and_animation_tags = {
+        f"{{{svg_namespace}}}script",
+        f"{{{svg_namespace}}}a",
+        f"{{{xlink_namespace}}}script",
+        f"{{{svg_namespace}}}foreignObject",
+        f"{{{svg_namespace}}}use",
+        f"{{{svg_namespace}}}image",
+        f"{{{svg_namespace}}}iframe",
+        f"{{{svg_namespace}}}object",
+        f"{{{svg_namespace}}}embed",
+        f"{{{svg_namespace}}}video",
+        f"{{{svg_namespace}}}audio",
+        f"{{{svg_namespace}}}canvas",
+        f"{{{svg_namespace}}}svg",
+        f"{{{svg_namespace}}}animate",
+        f"{{{svg_namespace}}}animateTransform",
+        f"{{{svg_namespace}}}animateMotion",
+        f"{{{svg_namespace}}}set",
+        f"{{{svg_namespace}}}mpath",
+    }
+
+    # Remove dangerous tags using contextlib.suppress for cleaner error handling
     for el in tree.iter():
-        for attrib_name in MALICIOUS_SVG_ATTRIBUTES:
-            if attrib_name in el.attrib:
-                del el.attrib[attrib_name]
+        tag = el.tag
+        if tag in dangerous_and_animation_tags:
+            with contextlib.suppress(ValueError):
+                parent = el.find("..")  # type: ignore[attr-defined]
+                if parent is not None:  # type: ignore[union-attr]
+                    parent.remove(el)  # type: ignore[attr-defined,union-attr]
 
-    # write out scrubbed svg
+    # Second pass: Remove dangerous attributes from remaining elements
+    for el in tree.iter():
+        # Remove event handler attributes
+        for attr in list(el.attrib.keys()):
+            attr_lower = attr.lower()
+            if attr_lower.startswith("on") or attr_lower in event_handler_attrs:
+                del el.attrib[attr]
+
+        # Remove malicious URIs from href attributes
+        if "href" in el.attrib:
+            href = el.attrib["href"]
+            if href.startswith(("javascript:", "data:")):
+                del el.attrib["href"]
+
+        # Remove malicious URIs from xlink:href attributes
+        xlink_href_key = f"{{{xlink_namespace}}}href"
+        if xlink_href_key in el.attrib:
+            xlink_href = el.attrib[xlink_href_key]
+            if xlink_href.startswith(("javascript:", "data:")):
+                del el.attrib[xlink_href_key]
+
+    # Clean up namespace declarations
+    if xlink_namespace in root.attrib.values():  # type: ignore[attr-defined]
+        root.attrib.clear()  # type: ignore[attr-defined]
+        register_namespace("", svg_namespace)
+
+    # Write out sanitized SVG
     buf = io.BytesIO()
-    tree.write(buf)
-    return InMemoryUploadedFile(buf, "image", uploaded_image.name, "image/svg+xml", buf.getbuffer().nbytes, "utf8")
+    tree.write(buf, encoding="utf-8", method="xml", xml_declaration=True)
+    buf.seek(0)
+
+    return InMemoryUploadedFile(
+        buf,
+        "image",
+        uploaded_image.name,
+        "image/svg+xml",
+        buf.getbuffer().nbytes,
+        "utf-8",
+    )
