@@ -1,5 +1,3 @@
-import json
-
 from institution.models import Institution
 from institution.testfiles.helper import faculty_json, institution_json
 from mainsite.exceptions import BadgrValidationFieldError
@@ -23,7 +21,7 @@ class InstitutionTest(BadgrTestCase):
         institution_json["description_dutch"] = description
         response = self.client.put(
             f"/institution/edit/{teacher1.institution.entity_id}",
-            data=json.dumps(institution_json),
+            data=institution_json,
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 200)
@@ -38,12 +36,10 @@ class InstitutionTest(BadgrTestCase):
         teacher1 = self.setup_teacher()
         teacher1.institution.identifier  # noqa: B018
         response = self.client.post(
-            "/institution/check", data=json.dumps([teacher1.institution.identifier]), content_type="application/json"
+            "/institution/check", data=[teacher1.institution.identifier], content_type="application/json"
         )
         self.assertTrue(response.data[0]["valid"])
-        response = self.client.post(
-            "/institution/check", data=json.dumps(["NOT EXIST"]), content_type="application/json"
-        )
+        response = self.client.post("/institution/check", data=["NOT EXIST"], content_type="application/json")
         self.assertFalse(response.data[0]["valid"])
 
     def test_faculty_delete(self):
