@@ -708,7 +708,22 @@ class IssuerSchemaTest(BadgrTestCase):
         issuer = self.setup_issuer(teacher1, faculty=faculty)
         badgeclass = self.setup_badgeclass(issuer)
         self.setup_direct_award(badgeclass)
-        query = "query foo {badgeClasses {entityId contentTypeId directAwards {entityId badgeclass {entityId} } terms {entityId termsUrl {url excerpt language}}}}"  # noqa: E501
+        query = """
+            query foo {
+                badgeClasses {
+                    entityId
+                    contentTypeId
+                    directAwards {
+                        entityId
+                        badgeclass {entityId}
+                    }
+                    terms {
+                        entityId
+                        termsUrl {url excerpt language}
+                    }
+                }
+            }
+        """
         response = self.graphene_post(teacher1, query)
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["contentTypeId"]))
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["entityId"]))

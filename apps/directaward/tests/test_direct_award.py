@@ -227,7 +227,21 @@ class DirectAwardSchemaTest(BadgrTestCase):
             badgeclass=badgeclass,
             direct_award_bundle=direct_award_bundle,
         )
-        query = "query foo {badgeClasses {entityId directAwards {entityId} directAwardBundles {entityId initialTotal assertionCount directAwardCount directAwards {entityId} }}}"  # noqa: E501
+        query = """
+            query foo {
+                badgeClasses {
+                    entityId
+                    directAwards {entityId}
+                    directAwardBundles {
+                        entityId
+                        initialTotal
+                        assertionCount
+                        directAwardCount
+                        directAwards {entityId}
+                    }
+                }
+            }
+        """
         response = self.graphene_post(teacher1, query)
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["directAwardBundles"]))
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["directAwardBundles"][0]["assertionCount"]))
