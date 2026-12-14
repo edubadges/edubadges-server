@@ -379,7 +379,11 @@ class IssuerBadgesJson(JSONComponentView):
     def get_json(self, request):
         obi_version = self._get_request_obi_version(request)
 
-        return [b.get_json(obi_version=obi_version) for b in self.current_object.cached_badgeclasses()]
+        return [
+            b.get_json(obi_version=obi_version)
+            for b in self.current_object.cached_badgeclasses()
+            if not b.is_private and not b.archived
+        ]
 
 
 class IssuerImage(ImagePropertyDetailView):
