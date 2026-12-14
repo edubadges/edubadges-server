@@ -71,7 +71,7 @@ class InstitutionTest(BadgrTestCase):
         self.assertEqual(200, response.status_code)
         faculty.refresh_from_db()
         self.assertEqual(faculty.name_english, "Updated Faculty Name")
-        self.assertEqual(faculty.institution.id, teacher1.institution.id)
+        self.assertEqual(faculty.institution, teacher1.institution)
 
     def test_may_not_move_faculty_to_other_institution(self):
         """A user cannot move a faculty to an institution at another institution."""
@@ -92,11 +92,10 @@ class InstitutionTest(BadgrTestCase):
             data=update_data,
             content_type="application/json",
         )
-        self.assertEqual(400, response.status_code)
-        self.assertEqual(
-            str(response.data["fields"]["error_message"]),
-            "You are not allowed to update institution data of any faculty",
-        )
+
+        self.assertEqual(200, response.status_code)
+        faculty_a.refresh_from_db()
+        self.assertEqual(faculty_a.institution, teacher1.institution)
 
     def test_faculty_delete(self):
         """Test recursive faculty deletion"""

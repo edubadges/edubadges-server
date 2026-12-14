@@ -142,7 +142,6 @@ class FacultySerializer(InternalValueErrorOverrideMixin, serializers.Serializer)
     image_dutch = ValidImageField(required=False)
     linkedin_org_identifier = serializers.CharField(max_length=254, required=False, allow_null=True, allow_blank=True)
     entity_id = StripTagsCharField(max_length=255, read_only=True)
-    institution = InstitutionSlugRelatedField(slug_field="entity_id", required=False)
     on_behalf_of = serializers.BooleanField(default=False, required=False)
     on_behalf_of_url = serializers.URLField(max_length=512, required=False, allow_null=True, allow_blank=True)
     on_behalf_of_display_name = serializers.CharField(max_length=512, required=False, allow_null=True, allow_blank=True)
@@ -185,9 +184,6 @@ class FacultySerializer(InternalValueErrorOverrideMixin, serializers.Serializer)
         return errors
 
     def update(self, instance, validated_data):
-        # Prevent moving a faculty to another institution
-        if "institution" in validated_data:
-            raise BadgrValidationError("You are not allowed to update institution data of any faculty", 100)
         [setattr(instance, attr, validated_data.get(attr)) for attr in validated_data]
         instance.save()
         return instance
