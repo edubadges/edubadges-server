@@ -31,13 +31,13 @@ urlpatterns = [
     # Backup URLs in case the server isn't serving these directly
     re_path(
         r"^favicon\.png[/]?$",
-        RedirectView.as_view(url="%simages/favicon.png" % settings.STATIC_URL, permanent=True),  # noqa: UP031
+        RedirectView.as_view(url=f"{settings.STATIC_URL}images/favicon.png", permanent=True),
     ),
     re_path(
         r"^favicon\.ico[/]?$",
-        RedirectView.as_view(url="%simages/favicon.png" % settings.STATIC_URL, permanent=True),  # noqa: UP031
+        RedirectView.as_view(url=f"{settings.STATIC_URL}images/favicon.png", permanent=True),
     ),
-    re_path(r"^robots\.txt$", RedirectView.as_view(url="%srobots.txt" % settings.STATIC_URL, permanent=True)),  # noqa: UP031
+    re_path(r"^robots\.txt$", RedirectView.as_view(url=f"{settings.STATIC_URL}robots.txt", permanent=True)),
     # legacy logo url redirect
     re_path(
         r"^static/images/header-logo-120.png$",
@@ -123,13 +123,7 @@ if getattr(settings, "DEBUG_STATIC", True):
     static_url = static_url.replace(getattr(settings, "HTTP_ORIGIN_MEDIA", "http://localhost:8000"), "")
     static_url = static_url.lstrip("/")
     urlpatterns = [  # noqa: RUF005
-        re_path(
-            r"^%s(?P<path>.*)" % (static_url,),  # noqa: UP031
-            staticfiles_serve,
-            kwargs={
-                "insecure": True,
-            },
-        )
+        re_path(rf"^{static_url}(?P<path>.*)", staticfiles_serve, kwargs={"insecure": True})
     ] + urlpatterns
 
 # Serve pattern library view only in debug mode or if explicitly declared

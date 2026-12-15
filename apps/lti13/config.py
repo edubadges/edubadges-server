@@ -35,7 +35,7 @@ class DjangoDbToolConf(ToolConfAbstract):
                 pass
 
         if lti_tool is None:
-            raise LtiException("iss %s [client_id=%s] not found in settings" % (iss, client_id))  # noqa: UP031
+            raise LtiException(f"iss {iss} [client_id={client_id}] not found in settings")
 
         if client_id is None:
             self._lti_tools[iss] = lti_tool

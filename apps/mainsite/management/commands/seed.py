@@ -65,7 +65,7 @@ def run_seeds():
     ]
 
     for seed in sorted(seeds):
-        print("Seeding %s... " % seed, end="")  # noqa: T201, UP031
+        print(f"Seeding {seed}... ", end="")  # noqa: T201
 
         try:
             __import__("mainsite.seeds." + seed)

@@ -111,7 +111,7 @@ class BadgeUserEmailDetail(BadgeUserEmailView):
                 remaining_time_rep = f"{remaining_min} minutes and {remaining_sec} seconds"
 
                 return Response(
-                    "Will be able to re-send verification email in %s." % (str(remaining_time_rep)),  # noqa: UP031
+                    f"Will be able to re-send verification email in {remaining_time_rep}.",
                     status=status.HTTP_429_TOO_MANY_REQUESTS,
                 )
         else:

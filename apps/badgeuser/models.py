@@ -535,7 +535,7 @@ class BadgeUser(UserCachedObjectGetterMixin, UserPermissionsMixin, AbstractUser,
 
     def get_full_name(self):
         if self.first_name and self.last_name:
-            return "%s %s" % (self.first_name, self.last_name)  # noqa: UP031
+            return f"{self.first_name} {self.last_name}"
         return ""
 
     def clear_affiliations(self):

@@ -73,7 +73,7 @@ class SetupHelper:
 
     def get_image_data(self, path):
         with open(path, "rb") as file:
-            return "data:image/jpg;base64,%s" % base64.b64encode(file.read()).decode()  # noqa: UP031
+            return f"data:image/jpg;base64,{base64.b64encode(file.read()).decode()}"
 
     def _make_email_primary(self, user):
         email = user.cached_emails()[0]
