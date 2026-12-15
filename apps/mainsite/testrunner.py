@@ -7,11 +7,9 @@ class BadgrRunner(DiscoverRunner):
     def setup_test_environment(self, **kwargs):
         super().setup_test_environment(**kwargs)
 
-        import cssutils  # noqa: PLC0415
+        logging.disable(logging.CRITICAL)
 
-        # Silence cssutils completely
-        cssutils.log.setLevel(logging.CRITICAL)
-        cssutils.log.raiseExceptions = False
+    def teardown_test_environment(self, **kwargs):
+        super().teardown_test_environment(**kwargs)
 
-        # Also prevent propagation just in case
-        logging.getLogger("cssutils").propagate = False
+        logging.disable(logging.NOTSET)
