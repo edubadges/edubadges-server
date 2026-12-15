@@ -1,5 +1,4 @@
 import collections
-import json
 
 from http import HTTPStatus
 
@@ -11,17 +10,15 @@ class ObjectPermissionTests(BadgrTestCase):
         teacher1 = self.setup_teacher(authenticate=True)
         faculty = self.setup_faculty(institution=teacher1.institution)  # noqa: F841
         staff = self.setup_staff_membership(teacher1, teacher1.institution, may_read=True, may_administrate_users=False)
-        data = json.dumps(
-            {
-                "may_create": 0,
-                "may_read": 1,
-                "may_update": 0,
-                "may_delete": 0,
-                "may_sign": 0,
-                "may_award": 0,
-                "may_administrate_users": 1,
-            }
-        )
+        data = {
+            "may_create": 0,
+            "may_read": 1,
+            "may_update": 0,
+            "may_delete": 0,
+            "may_sign": 0,
+            "may_award": 0,
+            "may_administrate_users": 1,
+        }
         response = self.client.put(
             f"/staff-membership/faculty/change/{staff.entity_id}", data, content_type="application/json"
         )
@@ -36,19 +33,17 @@ class ObjectPermissionTests(BadgrTestCase):
         teacher2 = self.setup_teacher(institution=teacher1.institution)
         faculty = self.setup_faculty(institution=teacher1.institution)
         self.setup_staff_membership(teacher1, teacher1.institution, may_read=True, may_administrate_users=False)
-        data = json.dumps(
-            {
-                "may_create": 0,
-                "may_read": 1,
-                "may_update": 0,
-                "may_delete": 0,
-                "may_sign": 0,
-                "may_award": 0,
-                "may_administrate_users": 0,
-                "user": teacher2.entity_id,
-                "faculty": faculty.entity_id,
-            }
-        )
+        data = {
+            "may_create": 0,
+            "may_read": 1,
+            "may_update": 0,
+            "may_delete": 0,
+            "may_sign": 0,
+            "may_award": 0,
+            "may_administrate_users": 0,
+            "user": teacher2.entity_id,
+            "faculty": faculty.entity_id,
+        }
         response = self.client.post(
             f"/staff-membership/faculty/{faculty.entity_id}/create", data, content_type="application/json"
         )
@@ -59,19 +54,17 @@ class ObjectPermissionTests(BadgrTestCase):
         teacher2 = self.setup_teacher(institution=teacher1.institution)
         faculty = self.setup_faculty(institution=teacher1.institution)
         self.setup_staff_membership(teacher1, teacher1.institution, may_read=True, may_administrate_users=True)
-        data = json.dumps(
-            {
-                "may_create": 1,
-                "may_read": 1,
-                "may_update": 1,
-                "may_delete": 1,
-                "may_sign": 1,
-                "may_award": 1,
-                "may_administrate_users": 0,
-                "user": teacher2.entity_id,
-                "faculty": faculty.entity_id,
-            }
-        )
+        data = {
+            "may_create": 1,
+            "may_read": 1,
+            "may_update": 1,
+            "may_delete": 1,
+            "may_sign": 1,
+            "may_award": 1,
+            "may_administrate_users": 0,
+            "user": teacher2.entity_id,
+            "faculty": faculty.entity_id,
+        }
         response = self.client.post(
             f"/staff-membership/faculty/{faculty.entity_id}/create", data, content_type="application/json"
         )
@@ -101,7 +94,7 @@ class ObjectPermissionTests(BadgrTestCase):
         }
         response = self.client.post(
             f"/staff-membership/badgeclass/{badgeclass.entity_id}/create",
-            json.dumps(data),
+            data=data,
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 201)
@@ -109,14 +102,14 @@ class ObjectPermissionTests(BadgrTestCase):
         data["issuer"] = issuer.entity_id
         del data["badgeclass"]
         response = self.client.post(
-            f"/staff-membership/issuer/{issuer.entity_id}/create", json.dumps(data), content_type="application/json"
+            f"/staff-membership/issuer/{issuer.entity_id}/create", data, content_type="application/json"
         )
         self.assertEqual(response.status_code, 201)
         data["user"] = teacher4.entity_id
         data["faculty"] = faculty.entity_id
         del data["issuer"]
         response = self.client.post(
-            f"/staff-membership/faculty/{faculty.entity_id}/create", json.dumps(data), content_type="application/json"
+            f"/staff-membership/faculty/{faculty.entity_id}/create", data, content_type="application/json"
         )
         self.assertEqual(response.status_code, 201)
         data["user"] = teacher5.entity_id
@@ -124,7 +117,7 @@ class ObjectPermissionTests(BadgrTestCase):
         del data["faculty"]
         response = self.client.post(
             f"/staff-membership/institution/{teacher1.institution.entity_id}/create",
-            json.dumps(data),
+            data=data,
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 201)
@@ -136,22 +129,20 @@ class ObjectPermissionTests(BadgrTestCase):
         self.setup_staff_membership(teacher1, faculty, may_read=True, may_administrate_users=True)
         staff = self.setup_staff_membership(teacher2, faculty, may_read=True, may_administrate_users=False)
         self.assertEqual(len(teacher2.cached_faculty_staffs()), 1)
-        data = json.dumps(
-            {
-                "may_create": 0,
-                "may_read": 1,
-                "may_update": 0,
-                "may_delete": 0,
-                "may_sign": 0,
-                "may_award": 0,
-                "may_administrate_users": 1,
-            }
-        )
+        data = {
+            "may_create": 0,
+            "may_read": 1,
+            "may_update": 0,
+            "may_delete": 0,
+            "may_sign": 0,
+            "may_award": 0,
+            "may_administrate_users": 1,
+        }
         response = self.client.put(
             f"/staff-membership/faculty/change/{staff.entity_id}", data, content_type="application/json"
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(teacher2.cached_faculty_staffs()[0].permissions, json.loads(data))  # perms updated instantly
+        self.assertEqual(teacher2.cached_faculty_staffs()[0].permissions, data)  # perms updated instantly
 
     def test_update_institution_staff_membership(self):
         teacher1 = self.setup_teacher(authenticate=True)
@@ -160,22 +151,20 @@ class ObjectPermissionTests(BadgrTestCase):
         staff_to_edit = self.setup_staff_membership(
             teacher2, teacher1.institution, may_read=True, may_administrate_users=True
         )
-        data = json.dumps(
-            {
-                "may_create": 0,
-                "may_read": 0,
-                "may_update": 0,
-                "may_delete": 0,
-                "may_sign": 0,
-                "may_award": 0,
-                "may_administrate_users": 0,
-            }
-        )
+        data = {
+            "may_create": 0,
+            "may_read": 0,
+            "may_update": 0,
+            "may_delete": 0,
+            "may_sign": 0,
+            "may_award": 0,
+            "may_administrate_users": 0,
+        }
         response = self.client.put(
             f"/staff-membership/institution/change/{staff_to_edit.entity_id}", data, content_type="application/json"
         )
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(teacher2.cached_institution_staff().permissions, json.loads(data))  # perms updated instantly
+        self.assertEqual(teacher2.cached_institution_staff().permissions, data)  # perms updated instantly
 
     def test_may_not_create_staff_membership_for_user_outside_institution(self):
         teacher1 = self.setup_teacher(authenticate=True)
@@ -194,7 +183,7 @@ class ObjectPermissionTests(BadgrTestCase):
             "user": teacher2.entity_id,
         }
         response = self.client.post(
-            f"/staff-membership/faculty/{faculty.entity_id}/create", json.dumps(data), content_type="application/json"
+            f"/staff-membership/faculty/{faculty.entity_id}/create", data, content_type="application/json"
         )
         self.assertEqual(response.status_code, 400)
 
@@ -218,7 +207,7 @@ class ObjectPermissionTests(BadgrTestCase):
             "may_administrate_users": 0,
         }
         response = self.client.put(
-            f"/staff-membership/faculty/change/{staff.entity_id}", json.dumps(data), content_type="application/json"
+            f"/staff-membership/faculty/change/{staff.entity_id}", data, content_type="application/json"
         )
         self.assertEqual(response.status_code, 404)
 
@@ -244,19 +233,17 @@ class ObjectPermissionTests(BadgrTestCase):
         teacher2 = self.setup_teacher(institution=teacher1.institution)
         self.setup_staff_membership(teacher1, teacher1.institution, may_update=True, may_administrate_users=True)
         self.setup_staff_membership(teacher2, teacher2.institution, may_read=True)
-        data = json.dumps(
-            {
-                "may_create": 0,
-                "may_read": 0,
-                "may_update": 1,
-                "may_delete": 0,
-                "may_sign": 0,
-                "may_award": 0,
-                "may_administrate_users": 0,
-                "user": teacher2.entity_id,
-                "issuer": issuer1.entity_id,
-            }
-        )
+        data = {
+            "may_create": 0,
+            "may_read": 0,
+            "may_update": 1,
+            "may_delete": 0,
+            "may_sign": 0,
+            "may_award": 0,
+            "may_administrate_users": 0,
+            "user": teacher2.entity_id,
+            "issuer": issuer1.entity_id,
+        }
         response = self.client.post(
             f"/staff-membership/issuer/{issuer1.entity_id}/create", data, content_type="application/json"
         )
@@ -281,7 +268,7 @@ class ObjectPermissionTests(BadgrTestCase):
             f"/staff-membership/faculty/change/{staff.entity_id}", content_type="application/json"
         )
         self.assertTrue(response.status_code == HTTPStatus.NO_CONTENT)
-        self.assertEqual(faculty1.staff_items.__len__(), 0)
+        self.assertEqual(len(faculty1.staff_items), 0)
 
     def test_may_not_remove_last_institution_staff_membership(self):
         teacher1 = self.setup_teacher(authenticate=True)

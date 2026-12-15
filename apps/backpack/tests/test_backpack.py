@@ -1,5 +1,3 @@
-import json
-
 from http import HTTPStatus
 
 from mainsite.tests import BadgrTestCase
@@ -15,9 +13,7 @@ class BackpackAPITest(BadgrTestCase):
         assertion = self.setup_assertion(student, badgeclass, teacher1)
         self.assertTrue(not assertion.public)
         body = {"public": True}  # make_assertion_public_private
-        response = self.client.put(
-            f"/earner/badges/{assertion.entity_id}", data=json.dumps(body), content_type="application/json"
-        )
+        response = self.client.put(f"/earner/badges/{assertion.entity_id}", data=body, content_type="application/json")
         self.assertTrue(response.status_code == HTTPStatus.OK)  # type: ignore[attr-defined]
         self.assertTrue(student.cached_badgeinstances()[0].public)  # instant cache update
 
@@ -44,7 +40,7 @@ class BackpackAPITest(BadgrTestCase):
         ass3 = self.setup_assertion(student, badgeclass, teacher1)  # noqa: F841
         query = "query foo {badgeInstances {entityId}}"
         response = self.graphene_post(student, query)
-        self.assertEqual(response["data"]["badgeInstances"].__len__(), 3)  # type: ignore[union-attr]
+        self.assertEqual(len(response["data"]["badgeInstances"]), 3)  # type: ignore[union-attr]
 
     def test_award_detail_includes_user_info(self):
         teacher1 = self.setup_teacher(first_name="Jane", last_name="Doe")

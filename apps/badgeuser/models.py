@@ -576,7 +576,7 @@ class BadgeUser(UserCachedObjectGetterMixin, UserPermissionsMixin, AbstractUser,
         for general_term in general_terms:
             if general_term.has_been_accepted_by(self):
                 nr_accepted += 1
-        return general_terms.__len__() == nr_accepted
+        return len(general_terms) == nr_accepted
 
     @property
     def terms_agreed(self):

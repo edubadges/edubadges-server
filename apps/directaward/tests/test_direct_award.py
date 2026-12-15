@@ -1,5 +1,3 @@
-import json
-
 from directaward.models import DirectAward, DirectAwardBundle
 from issuer.models import BadgeInstance
 from lti_edu.models import StudentsEnrolled
@@ -29,7 +27,7 @@ class DirectAwardTest(BadgrTestCase):
                 },
             ],
         }
-        response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
+        response = self.client.post("/directaward/create", post_data, content_type="application/json")
         self.assertEqual(response.status_code, 201)
         DirectAward.objects.get(grade_achieved="1701")
 
@@ -47,7 +45,7 @@ class DirectAwardTest(BadgrTestCase):
                 {"recipient_email": "some@email2.test", "eppn": "duplicate_eppn"},
             ],
         }
-        response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
+        response = self.client.post("/directaward/create", post_data, content_type="application/json")
         self.assertEqual(response.status_code, 400)
         self.assertFalse(DirectAward.objects.filter(eppn="unique_eppn").exists())  # if atomic, this one was not created
 
@@ -67,7 +65,7 @@ class DirectAwardTest(BadgrTestCase):
                 {"recipient_email": "some@email2.test", "eppn": "some_eppn2"},
             ],
         }
-        response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
+        response = self.client.post("/directaward/create", post_data, content_type="application/json")
         self.assertEqual(response.status_code, 201)
         student = self.setup_student(authenticate=True, affiliated_institutions=[teacher1.institution])
         student.add_affiliations([{"eppn": "some_eppn", "schac_home": "some_home"}])
@@ -77,17 +75,17 @@ class DirectAwardTest(BadgrTestCase):
         direct_award_bundle = DirectAwardBundle.objects.get(entity_id=response.data["entity_id"])
         response = self.client.post(
             f"/directaward/accept/{direct_award_bundle.directaward_set.all()[0].entity_id}",
-            json.dumps({"accept": True}),
+            data={"accept": True},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 400)  # terms not accepted
         terms = badgeclass._get_terms()
         accept_terms_body = [{"terms_entity_id": terms.entity_id, "accepted": True}]
-        self.client.post("/user/terms/accept", json.dumps(accept_terms_body), content_type="application/json")
+        self.client.post("/user/terms/accept", accept_terms_body, content_type="application/json")
 
         response = self.client.post(
             f"/directaward/accept/{direct_award_bundle.directaward_set.all()[0].entity_id}",
-            json.dumps({"accept": True}),
+            data={"accept": True},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 201)
@@ -114,7 +112,7 @@ class DirectAwardTest(BadgrTestCase):
                 {"recipient_email": "other@email.test", "first_name": "Why", "surname": "Because"},
             ],
         }
-        response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
+        response = self.client.post("/directaward/create", post_data, content_type="application/json")
         self.assertEqual(response.status_code, 201)
 
         with self.subTest("Student lower case email"):
@@ -126,12 +124,12 @@ class DirectAwardTest(BadgrTestCase):
             student.add_affiliations([{"eppn": "who_eppn", "schac_home": "some_home"}])
             terms = badgeclass._get_terms()
             accept_terms_body = [{"terms_entity_id": terms.entity_id, "accepted": True}]
-            self.client.post("/user/terms/accept", json.dumps(accept_terms_body), content_type="application/json")
+            self.client.post("/user/terms/accept", accept_terms_body, content_type="application/json")
 
             direct_award = DirectAward.objects.get(recipient_email="SOME@EMAIL.TEST")
             response = self.client.post(
                 f"/directaward/accept/{direct_award.entity_id}",
-                json.dumps({"accept": True}),
+                data={"accept": True},
                 content_type="application/json",
             )
             self.assertEqual(response.status_code, 201)
@@ -145,12 +143,12 @@ class DirectAwardTest(BadgrTestCase):
             student.add_affiliations([{"eppn": "other_eppn", "schac_home": "some_home"}])
             terms = badgeclass._get_terms()
             accept_terms_body = [{"terms_entity_id": terms.entity_id, "accepted": True}]
-            self.client.post("/user/terms/accept", json.dumps(accept_terms_body), content_type="application/json")
+            self.client.post("/user/terms/accept", accept_terms_body, content_type="application/json")
 
             direct_award = DirectAward.objects.get(recipient_email="other@email.test")
             response = self.client.post(
                 f"/directaward/accept/{direct_award.entity_id}",
-                json.dumps({"accept": True}),
+                data={"accept": True},
                 content_type="application/json",
             )
             self.assertEqual(response.status_code, 201)
@@ -168,7 +166,7 @@ class DirectAwardTest(BadgrTestCase):
         direct_award = self.setup_direct_award(badgeclass, eppn="right_eppn")
         response = self.client.post(
             f"/directaward/accept/{direct_award.entity_id}",
-            json.dumps({"accept": True}),
+            data={"accept": True},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 404)
@@ -176,7 +174,7 @@ class DirectAwardTest(BadgrTestCase):
         outside_student.add_affiliations([{"eppn": "right_eppn", "schac_home": "wrong_home"}])
         response = self.client.post(
             f"/directaward/accept/{direct_award.entity_id}",
-            json.dumps({"accept": True}),
+            data={"accept": True},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 400)
@@ -202,7 +200,7 @@ class DirectAwardTest(BadgrTestCase):
             ],
         }
 
-        response = self.client.post("/directaward/create", json.dumps(post_data), content_type="application/json")
+        response = self.client.post("/directaward/create", post_data, content_type="application/json")
 
         self.assertEqual(response.status_code, 201)
 
@@ -229,7 +227,21 @@ class DirectAwardSchemaTest(BadgrTestCase):
             badgeclass=badgeclass,
             direct_award_bundle=direct_award_bundle,
         )
-        query = "query foo {badgeClasses {entityId directAwards {entityId} directAwardBundles {entityId initialTotal assertionCount directAwardCount directAwards {entityId} }}}"  # noqa: E501
+        query = """
+            query foo {
+                badgeClasses {
+                    entityId
+                    directAwards {entityId}
+                    directAwardBundles {
+                        entityId
+                        initialTotal
+                        assertionCount
+                        directAwardCount
+                        directAwards {entityId}
+                    }
+                }
+            }
+        """
         response = self.graphene_post(teacher1, query)
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["directAwardBundles"]))
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["directAwardBundles"][0]["assertionCount"]))

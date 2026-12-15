@@ -163,19 +163,19 @@ class Institution(
                 if assertion.revoked:
                     total_assertions_revoked += 1
                 unique_recipients.add(assertion.user)
-            total_enrollments += badgeclass.cached_enrollments().__len__()
+            total_enrollments += len(badgeclass.cached_enrollments())
         return {
             "name": self.name,
             "type": self.__class__.__name__.capitalize(),
             "id": self.pk,
-            "total_badgeclasss": self.cached_badgeclasses().__len__(),
-            "total_issuers": self.cached_issuers().__len__(),
-            "total_faculties": self.cached_faculties().__len__(),
+            "total_badgeclasss": len(self.cached_badgeclasses()),
+            "total_issuers": len(self.cached_issuers()),
+            "total_faculties": len(self.cached_faculties()),
             "total_enrollments": total_enrollments,
-            "total_recipients": unique_recipients.__len__(),
-            "total_admins": [
-                staff for staff in self.cached_staff() if staff.permissions == staff.full_permissions()
-            ].__len__(),
+            "total_recipients": len(unique_recipients),
+            "total_admins": len(
+                [staff for staff in self.cached_staff() if staff.permissions == staff.full_permissions()]
+            ),
             "total_assertions_formal": total_assertions_formal,
             "total_assertions_informal": total_assertions_informal,
             "total_assertions_revoked": total_assertions_revoked,
@@ -425,15 +425,15 @@ class Faculty(
                 if assertion.revoked:
                     total_assertions_revoked += 1
                 unique_recipients.add(assertion.user)
-            total_enrollments += badgeclass.cached_enrollments().__len__()
+            total_enrollments += len(badgeclass.cached_enrollments())
         return {
             "name": self.name,
             "type": self.__class__.__name__.capitalize(),
             "id": self.pk,
-            "total_badgeclasss": self.cached_badgeclasses().__len__(),
-            "total_issuers": self.cached_issuers().__len__(),
+            "total_badgeclasss": len(self.cached_badgeclasses()),
+            "total_issuers": len(self.cached_issuers()),
             "total_enrollments": total_enrollments,
-            "total_recipients": unique_recipients.__len__(),
+            "total_recipients": len(unique_recipients),
             "total_assertions_formal": total_assertions_formal,
             "total_assertions_informal": total_assertions_informal,
             "total_assertions_revoked": total_assertions_revoked,

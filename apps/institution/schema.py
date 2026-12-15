@@ -74,10 +74,10 @@ class FacultyType(
         return self.get_issuers(info.context.user, ["may_read"])
 
     def resolve_issuer_count(self, info):
-        return self.get_issuers(info.context.user, ["may_read"]).__len__()
+        return len(self.get_issuers(info.context.user, ["may_read"]))
 
     def resolve_pending_enrollment_count(self, info):
-        return self.cached_pending_enrollments().__len__()
+        return len(self.cached_pending_enrollments())
 
     def resolve_public_issuers(self, info):
         return self.cached_issuers()
