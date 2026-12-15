@@ -560,20 +560,6 @@ class BadgeInstanceSerializer(OriginalJsonSerializerMixin, serializers.Serialize
             "badgeinstance_json", kwargs={"entity_id": instance.entity_id}
         )
 
-        if apps.is_installed("badgebook"):
-            try:
-                from badgebook.models import BadgeObjectiveAward  # noqa: PLC0415
-                from badgebook.serializers import BadgeObjectiveAwardSerializer  # noqa: PLC0415
-
-                try:
-                    award = BadgeObjectiveAward.cached.get(badge_instance_id=instance.id)
-                except BadgeObjectiveAward.DoesNotExist:
-                    representation["award"] = None
-                else:
-                    representation["award"] = BadgeObjectiveAwardSerializer(award).data
-            except ImportError:
-                pass
-
         return representation
 
     def create(self, validated_data):

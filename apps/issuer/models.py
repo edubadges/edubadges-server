@@ -1212,20 +1212,6 @@ class BadgeInstance(BaseAuditedModel, ImageUrlGetterMixin, BaseVersionedEntity, 
             recipient_list=[self.user.email],
         )
 
-        # remove BadgeObjectiveAwards from badgebook if needed
-        if apps.is_installed("badgebook"):
-            try:
-                from badgebook.models import BadgeObjectiveAward  # noqa: PLC0415
-
-                try:
-                    award = BadgeObjectiveAward.cached.get(badge_instance_id=self.id)
-                except BadgeObjectiveAward.DoesNotExist:
-                    pass
-                else:
-                    award.delete()
-            except ImportError:
-                pass
-
     def get_extensions_manager(self):
         return self.badgeinstanceextension_set
 
