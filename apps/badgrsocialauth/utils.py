@@ -113,7 +113,7 @@ def update_user_params(user, userinfo):
         user.save()
     if userinfo.get("email"):
         user.email = userinfo["email"].lower()
-        for email in user.email_items:
+        for email in user.cached_emails():
             email.delete()
         EmailAddress.objects.create(email=userinfo["email"], verified=True, primary=True, user=user)
         user.save()

@@ -92,7 +92,7 @@ def launch(request):
         return redirect(f"{settings.UI_URL}/launch/lti?{urllib.parse.urlencode(args)}")
 
     social_account = user.get_social_account()
-    social_login = SocialLogin(account=social_account, email_addresses=[email for email in user.email_items])  # noqa: C416
+    social_login = SocialLogin(account=social_account, email_addresses=[email for email in user.cached_emails()])  # noqa: C416
     social_login.user = user
     badgr_app = BadgrApp.objects.all().first()
     set_session_badgr_app(request, badgr_app)
