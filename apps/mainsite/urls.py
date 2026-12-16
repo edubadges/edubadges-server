@@ -100,7 +100,7 @@ urlpatterns = [
 ]
 
 # Test URLs to allow you to see these pages while DEBUG is True
-if getattr(settings, "DEBUG_ERRORS", False):
+if settings.DEBUG:
     urlpatterns = [  # noqa: RUF005
         path("error/404/", error404, name="404"),
         path("error/500/", error500, name="500"),
@@ -133,17 +133,6 @@ if getattr(settings, "DEBUG", True) or getattr(settings, "SERVE_PATTERN_LIBRARY"
             "component-library", TemplateView.as_view(template_name="component-library.html"), name="component-library"
         )
     ] + urlpatterns
-
-# serve django debug toolbar if present
-if settings.DEBUG and apps.is_installed("debug_toolbar"):
-    try:
-        import debug_toolbar
-
-        urlpatterns = urlpatterns + [  # noqa: RUF005
-            path("__debug__/", include(debug_toolbar.urls)),
-        ]
-    except ImportError:
-        pass
 
 # protected assertion media files
 urlpatterns.insert(

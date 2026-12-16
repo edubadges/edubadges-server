@@ -404,14 +404,6 @@ MAINTENANCE_URL = "/maintenance"
 
 ##
 #
-#  Sphinx Search
-#
-##
-
-SPHINX_API_VERSION = 0x116  # Sphinx 0.9.9
-
-##
-#
 # Testing
 ##
 TEST_RUNNER = "mainsite.testrunner.BadgrRunner"
@@ -476,36 +468,6 @@ BADGR_APP_ID = int(os.environ.get("BADGR_APP_ID", 1))  # noqa: PLW1508
 TIME_ZONE = "Europe/Amsterdam"
 LANGUAGE_CODE = "en-us"
 
-##
-#
-# Markdownify
-#
-##
-
-MARKDOWNIFY_WHITELIST_TAGS = [
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6",
-    "a",
-    "abbr",
-    "acronym",
-    "b",
-    "blockquote",
-    "em",
-    "i",
-    "li",
-    "ol",
-    "p",
-    "strong",
-    "ul",
-    "code",
-    "pre",
-    "hr",
-]
-
 OAUTH2_PROVIDER = {
     "SCOPES": {
         "r:profile": "See who you are",
@@ -543,8 +505,6 @@ BADGR_PUBLIC_BOT_USERAGENTS_WIDE = [
 
 # Allow use of weaker CAs (1024 bits) to avoid problem with chained certificates used by accounts.google.com
 # Ideally this environment variable would be set on a per-environment basis, only where needed
-import os
-
 import certifi
 
 os.environ["REQUESTS_CA_BUNDLE"] = certifi.where()
@@ -592,8 +552,6 @@ EMAIL_HOST = os.environ["EMAIL_HOST"]
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", 25))  # noqa: PLW1508
 DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
 
-# Seeds
-ALLOW_SEEDS = legacy_boolean_parsing("ALLOW_SEEDS", "0")
 EDU_ID_SECRET = os.environ["EDU_ID_SECRET"]
 EDU_ID_CLIENT = os.environ.get("EDU_ID_CLIENT", "edubadges")
 
@@ -603,6 +561,8 @@ OIDC_RS_SECRET = os.environ["OIDC_RS_SECRET"]
 SURF_CONEXT_SECRET = os.environ.get("SURF_CONEXT_SECRET", "secret")
 SURF_CONEXT_CLIENT = os.environ.get("SURF_CONEXT_CLIENT", "test.edubadges.nl")
 
+# Seeds
+ALLOW_SEEDS = legacy_boolean_parsing("ALLOW_SEEDS", "0")
 SUPERUSER_NAME = os.environ.get("SUPERUSER_NAME", "")
 SUPERUSER_EMAIL = os.environ.get("SUPERUSER_EMAIL", "")
 SUPERUSER_PWD = os.environ.get("SUPERUSER_PWD", "")
@@ -612,7 +572,6 @@ EDUID_BADGE_CLASS_NAME = "Edubadge account complete"
 
 # Debug
 DEBUG = legacy_boolean_parsing("DEBUG", "0")
-TEMPLATE_DEBUG = DEBUG
 DEBUG_ERRORS = DEBUG
 DEBUG_STATIC = DEBUG
 DEBUG_MEDIA = DEBUG
