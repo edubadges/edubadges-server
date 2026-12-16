@@ -10,10 +10,8 @@ import math
 import os
 import pathlib
 import re
-import tempfile
 import urllib.parse
 import uuid
-import webbrowser
 
 from http import HTTPStatus
 from io import BytesIO
@@ -136,15 +134,6 @@ def list_of(value):
     if isinstance(value, list):
         return value
     return [value]
-
-
-def open_mail_in_browser(html):
-    tmp = tempfile.NamedTemporaryFile(delete=False)  # noqa: SIM115
-    path = tmp.name + ".html"
-    f = open(path, "w")  # noqa: SIM115
-    f.write(html)
-    f.close()
-    webbrowser.open("file://" + path)
 
 
 class EmailMessageMaker:
@@ -410,8 +399,6 @@ class EmailMessageMaker:
 
 
 def send_mail(subject, message, recipient_list=None, html_message=None, bcc=None):
-    if settings.LOCAL_DEVELOPMENT_MODE:
-        open_mail_in_browser(html_message)
     if html_message:
         html_with_inline_css = transform(html_message)
         msg = mail.EmailMessage(subject=subject, body=html_with_inline_css, from_email=None, to=recipient_list, bcc=bcc)
