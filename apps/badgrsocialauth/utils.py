@@ -116,7 +116,7 @@ def update_user_params(user, userinfo):
         for email in user.cached_emails():
             email.delete()
         EmailAddress.objects.create(email=userinfo["email"], verified=True, primary=True, user=user)
-    user.save(update_fields=["given_name", "family_name", "email"])
+    user.save(update_fields=["first_name", "last_name", "email"])
 
 
 def get_privacy_content(name):
