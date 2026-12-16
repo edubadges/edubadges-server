@@ -16,8 +16,17 @@ class DirectAwardTest(BadgrTestCase):
             "batch_mode": True,
             "notify_recipients": True,
             "direct_awards": [
-                {"recipient_email": "some@email.test", "eppn": "some_eppn"},
-                {"recipient_email": "some@email2.test", "eppn": "some_eppn2"},
+                {
+                    "recipient_email": "some@email.test",
+                    "eppn": "some_eppn",
+                    "grade_achieved": '<a href="https://www.example.com">10!</a>',
+                },
+                {
+                    "recipient_email": "some@email2.test",
+                    "eppn": "some_eppn2",
+                    "first_name": None,
+                    "surname": None,
+                },
                 {
                     "recipient_email": "some@email3.test",
                     "eppn": "some_eppn3",
@@ -29,6 +38,11 @@ class DirectAwardTest(BadgrTestCase):
         }
         response = self.client.post("/directaward/create", post_data, content_type="application/json")
         self.assertEqual(response.status_code, 201)
+        direct_award1 = DirectAward.objects.get(eppn="some_eppn")
+        self.assertEqual("10!", direct_award1.grade_achieved)
+        direct_award2 = DirectAward.objects.get(eppn="some_eppn2")
+        self.assertIsNone(direct_award2.recipient_first_name)
+        self.assertIsNone(direct_award2.recipient_surname)
         DirectAward.objects.get(grade_achieved="1701")
 
     def test_create_direct_award_bundle_failure_atomicity(self):
