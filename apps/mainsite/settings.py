@@ -404,12 +404,6 @@ MAINTENANCE_URL = "/maintenance"
 
 ##
 #
-# Testing
-##
-TEST_RUNNER = "mainsite.testrunner.BadgrRunner"
-
-##
-#
 #  REST Framework
 #
 ##

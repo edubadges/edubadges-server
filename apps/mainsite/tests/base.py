@@ -1,8 +1,11 @@
 import base64
+import logging
 import os
 import random
 import string
 import uuid
+
+from django.conf import settings
 
 from allauth.socialaccount.models import SocialAccount
 from badgeuser.models import BadgeUser, Terms, TermsUrl
@@ -337,7 +340,8 @@ class BadgrTestCase(SetupHelper, APITransactionTestCase):
     def setUp(self):
         super().setUp()
 
-        from django.conf import settings  # noqa: PLC0415
+        logging.disable(logging.CRITICAL)
+        self.addCleanup(logging.disable, logging.NOTSET)
 
         badgr_app_id = settings.BADGR_APP_ID
         self.badgr_app = BadgrApp.objects.get_or_create(pk=badgr_app_id)[0]
