@@ -113,9 +113,10 @@ class DirectAwardBundleSerializer(serializers.Serializer):
                     direct_award["status"] = status
                     direct_award["created_by"] = validated_data["created_by"]
                     direct_award["expiration_date"] = expiration_date
-                    direct_award["recipient_first_name"] = strip_tags(direct_award.pop("first_name", "")) or None
-                    direct_award["recipient_surname"] = strip_tags(direct_award.pop("surname", "")) or None
-                    direct_award["grade_achieved"] = strip_tags(direct_award.get("grade_achieved", "")) or None
+                    # The direct_award may be missing these values, strip_tags would convert None to 'None', so we convert None to empty strings  # noqa: E501
+                    direct_award["recipient_first_name"] = strip_tags(direct_award.pop("first_name", "") or "") or None
+                    direct_award["recipient_surname"] = strip_tags(direct_award.pop("surname", "") or "") or None
+                    direct_award["grade_achieved"] = strip_tags(direct_award.get("grade_achieved") or "") or None
                     try:
                         da_created = DirectAward.objects.create(
                             bundle=direct_award_bundle,
