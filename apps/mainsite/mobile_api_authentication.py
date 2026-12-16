@@ -8,7 +8,6 @@ from http import HTTPStatus
 import requests
 
 from allauth.socialaccount.models import SocialAccount
-from badgrsocialauth.utils import update_user_params
 from django.conf import settings
 from mainsite.exceptions import TermsNotAcceptedException
 from rest_framework.authentication import BaseAuthentication
@@ -105,7 +104,6 @@ class MobileAPIAuthentication(BaseAuthentication):
 
         # Sync user fields
         user = social_account.user
-        update_user_params(user, introspect_json)
 
         agree_terms_endpoint = request.path == GENERAL_TERMS_PATH
         profile_endpoint = request.path == PROFILE_PATH
