@@ -575,7 +575,6 @@ DEBUG = legacy_boolean_parsing("DEBUG", "0")
 DEBUG_ERRORS = DEBUG
 DEBUG_STATIC = DEBUG
 DEBUG_MEDIA = DEBUG
-SUPERUSER_LOGIN_WITH_SURFCONEXT = legacy_boolean_parsing("SUPERUSER_LOGIN_WITH_SURFCONEXT", "0")
 
 VALIDATOR_URL = os.environ.get("VALIDATOR_URL", "http://localhost:5000")
 VALIDATOR_ENABLED = os.environ.get("VALIDATOR_ENABLED", False)  # noqa: PLW1508

@@ -35,8 +35,6 @@ class BadgrAdminSite(OTPAdminSite):
     index_title = gettext_lazy("Staff Dashboard")
     site_title = "Badgr"
 
-    # login_template = 'admin/superlogin.html' if settings.SUPERUSER_LOGIN_WITH_SURFCONEXT else None
-
     def autodiscover(self):
         autodiscover_modules("admin", register_to=self)
 
