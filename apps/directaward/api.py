@@ -52,7 +52,6 @@ direct_awards_request = {
         )
     ),
     "sis_user_id": serializers.CharField(),
-    "batch_mode": serializers.BooleanField(),
     "status": serializers.CharField(),
     "identifier_type": serializers.CharField(),
     "scheduled_at": serializers.CharField(required=False, allow_null=True),
@@ -138,7 +137,6 @@ not_found_response = OpenApiResponse(
                 "badgeclass": "badgeclass-123",
                 "direct_awards": [{"eppn": "user@example.edu", "recipient_email": "user@example.edu"}],
                 "sis_user_id": "sis-123",
-                "batch_mode": True,
                 "status": "Active",
                 "identifier_type": "eppn",
                 "scheduled_at": "2025-01-01T12:00:00Z",

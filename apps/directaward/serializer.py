@@ -62,7 +62,6 @@ class DirectAwardBundleSerializer(serializers.Serializer):
     direct_awards = DirectAwardSerializer(many=True, write_only=True)
     entity_id = serializers.CharField(read_only=True)
     sis_user_id = serializers.CharField(write_only=True, required=False, allow_null=True, allow_blank=True)
-    batch_mode = serializers.BooleanField(write_only=True, default=False, required=False, allow_null=True)
     status = serializers.CharField(write_only=True, default="Active", required=False, allow_null=True)
     identifier_type = serializers.CharField(write_only=True, default="eppn", allow_null=False)
     scheduled_at = serializers.DateTimeField(write_only=True, required=False, allow_null=True)
@@ -84,7 +83,6 @@ class DirectAwardBundleSerializer(serializers.Serializer):
                 raise serializers.ValidationError({"scheduled_at": "Scheduled time must be in the future."})
             validated_data["status"] = DirectAwardBundle.STATUS_SCHEDULED
 
-        batch_mode = validated_data.pop("batch_mode")  # noqa: F841
         notify_recipients = validated_data.pop("notify_recipients")
         direct_awards = validated_data.pop("direct_awards")
         user_permissions = badgeclass.get_permissions(validated_data["created_by"])
