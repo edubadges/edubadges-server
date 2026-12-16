@@ -14,7 +14,6 @@ from cachemodel.decorators import cached_method
 from cachemodel.managers import CacheModelManager
 from cachemodel.models import CacheModel
 from directaward.models import DirectAward, DirectAwardBundle
-from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction

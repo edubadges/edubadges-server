@@ -5,11 +5,10 @@ import random
 import string
 import uuid
 
-from django.conf import settings
-
 from allauth.socialaccount.models import SocialAccount
 from badgeuser.models import BadgeUser, Terms, TermsUrl
 from directaward.models import DirectAward, DirectAwardBundle
+from django.conf import settings
 from graphene.test import Client as GrapheneClient
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, Issuer

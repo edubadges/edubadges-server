@@ -20,7 +20,6 @@ from apps.mainsite.utils import (
     generate_image_url,
     list_of,
     scrub_svg_image,
-    send_mail,
     verify_svg,
 )
 

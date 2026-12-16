@@ -7,7 +7,6 @@ from collections import OrderedDict
 from itertools import chain
 
 from badgeuser.serializers import BadgeUserIdentifierField
-from django.apps import apps
 from django.conf import settings
 from django.core.validators import URLValidator
 from django.db import IntegrityError
