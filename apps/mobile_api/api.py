@@ -3,6 +3,7 @@ import logging
 import requests
 
 from badgeuser.models import StudentAffiliation, TermsAgreement
+from badgrsocialauth.utils import update_user_params
 from directaward.models import DirectAward, DirectAwardBundle
 from django.db.models import Q, Subquery
 from django.shortcuts import get_object_or_404
@@ -180,6 +181,7 @@ class Login(APIView):
         try:
             client = EduIDClient(bearer_token)
             eduid_data = client.get_links()
+            user_info = client.get_user_info()
 
         except requests.Timeout:
             logger.warning("eduID timeout")
@@ -194,6 +196,7 @@ class Login(APIView):
             return Response({"error": "eduID unavailable"}, status=502)
 
         # Sync user state
+        update_user_params(user, user_info)
         sync_user_with_eduid(user, eduid_data, logger)
 
         user.save()
