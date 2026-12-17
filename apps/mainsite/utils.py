@@ -475,7 +475,7 @@ def resize_image(uploaded_image):
         f = open(uploaded_image.name, "rb")  # noqa: SIM115
         image = Image.open(f)
     except DecompressionBombError:
-        raise ValidationError("Invalid image")
+        raise ValidationError("Invalid image") from None
     except OSError:
         return uploaded_image
 
