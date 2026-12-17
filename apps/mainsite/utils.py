@@ -22,6 +22,7 @@ import defusedxml.ElementTree as defused_et  # noqa: N813, type: ignore[import-u
 import requests
 
 from django.conf import settings
+from django.contrib.admin import display
 from django.contrib.staticfiles import finders
 from django.core import mail
 from django.core.exceptions import ValidationError
@@ -30,7 +31,9 @@ from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.template.loader import render_to_string
 from django.urls import get_callable, reverse
 from django.utils.html import format_html
+from django.utils.http import urlsafe_base64_encode
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
+from PIL.Image import DecompressionBombError
 from premailer import transform
 from resizeimage.resizeimage import resize_contain
 
@@ -65,13 +68,9 @@ class OriginSettingsObject:
 
 OriginSetting = OriginSettingsObject()
 
-"""
-Cache Utilities
-"""
-
 
 def filter_cache_key(key, key_prefix, version):
-    generated_key = ":".join([key_prefix, str(version), key])
+    generated_key = f"{key_prefix}:{version}:{key}"
     if len(generated_key) > 250:  # noqa: PLR2004
         encoded_string = generated_key.encode("utf-8")
         return hashlib.md5(encoded_string, usedforsecurity=False).hexdigest()
@@ -115,17 +114,7 @@ def generate_entity_uri():
     """
     Generate a unique url-safe identifier
     """
-    entity_uuid = uuid.uuid4()
-    b64_string = base64.urlsafe_b64encode(entity_uuid.bytes)
-    b64_trimmed = re.sub(b"=+$", b"", b64_string)
-    return b64_trimmed.decode()
-
-
-def first_node_match(graph, condition):
-    """return the first dict in a list of dicts that matches condition dict"""
-    for node in graph:
-        if all(item in list(node.items()) for item in list(condition.items())):
-            return node
+    return urlsafe_base64_encode(uuid.uuid4().bytes)
 
 
 def list_of(value):
@@ -416,6 +405,7 @@ def admin_list_linkify(field_name, label_param=None):
     label_param is the param you want to show in the list as label of the referenced object
     """
 
+    @display(description=field_name)
     def _linkify(obj):
         linked_obj = getattr(obj, field_name)
         if linked_obj is None:
@@ -428,7 +418,6 @@ def admin_list_linkify(field_name, label_param=None):
             linked_obj = getattr(linked_obj, label_param)
         return format_html('<a href="{}">{}</a>', link_url, linked_obj)
 
-    _linkify.short_description = field_name  # Sets column name
     return _linkify
 
 
@@ -437,11 +426,6 @@ def generate_image_url(image):
         if settings.MEDIA_URL.startswith("http"):
             return default_storage.url(image.name)
         return settings.HTTP_ORIGIN + default_storage.url(image.name)
-
-
-def _decompression_bomb_check(image, max_pixels=Image.MAX_IMAGE_PIXELS):
-    pixels = image.size[0] * image.size[1]
-    return pixels > max_pixels
 
 
 def add_watermark(uploaded_image, is_svg):
@@ -490,10 +474,11 @@ def resize_image(uploaded_image):
     try:
         f = open(uploaded_image.name, "rb")  # noqa: SIM115
         image = Image.open(f)
-        if _decompression_bomb_check(image):
-            raise ValidationError("Invalid image")
+    except DecompressionBombError:
+        raise ValidationError("Invalid image")
     except OSError:
         return uploaded_image
+
     if image.format == "PNG":
         max_square = getattr(settings, "IMAGE_FIELD_MAX_PX", 400)
         smaller_than_canvas = image.width < max_square and image.height < max_square

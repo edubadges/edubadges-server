@@ -2,13 +2,7 @@ from collections import OrderedDict
 from itertools import chain
 
 from mainsite.utils import generate_image_url
-from PIL import Image
 from rest_framework import serializers
-
-
-def _decompression_bomb_check(image, max_pixels=Image.MAX_IMAGE_PIXELS):
-    pixels = image.size[0] * image.size[1]
-    return pixels > max_pixels
 
 
 class ImageUrlGetterMixin:

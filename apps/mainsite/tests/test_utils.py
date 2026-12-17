@@ -8,17 +8,14 @@ from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.test import RequestFactory, override_settings
 from django.utils.html import escape
-
 from mainsite.tests.base import BadgrTestCase
 from mainsite.utils import (
     EmailMessageMaker,
     OriginSettingsObject,
-    _decompression_bomb_check,
     admin_list_linkify,
     client_ip_from_request,
     fetch_remote_file_to_storage,
     filter_cache_key,
-    first_node_match,
     generate_entity_uri,
     generate_image_url,
     list_of,
@@ -33,21 +30,17 @@ class TestClientIpFromRequest(BadgrTestCase):
         self.factory = RequestFactory()
 
     def test_ip_from_x_forwarded_for_header(self):
-        request = self.factory.get("/")
-        request.headers = {"x-forwarded-for": "192.168.1.1, 10.0.0.1"}
+        request = self.factory.get("/", headers={"x-forwarded-for": "192.168.1.1, 10.0.0.1"})
         result = client_ip_from_request(request)
         self.assertEqual(result, "192.168.1.1")
 
     def test_ip_from_remote_addr_when_no_forwarded_header(self):
-        request = self.factory.get("/")
-        request.headers = {}
-        request.META = {"REMOTE_ADDR": "127.0.0.1"}
+        request = self.factory.get("/", headers={})
         result = client_ip_from_request(request)
         self.assertEqual(result, "127.0.0.1")
 
     def test_empty_string_when_no_ip_available(self):
-        request = self.factory.get("/")
-        request.headers = {}
+        request = self.factory.get("/", headers={})
         request.META = {}
         result = client_ip_from_request(request)
         self.assertEqual(result, "")
@@ -66,9 +59,9 @@ class TestFilterCacheKey(BadgrTestCase):
         key = "a" * 300
         prefix = "prefix"
         version = 1
-        result = filter_cache_key(key, prefix, version)
         generated_key = f"prefix:1:{key}"
         expected = hashlib.md5(generated_key.encode(), usedforsecurity=False).hexdigest()
+        result = filter_cache_key(key, prefix, version)
         self.assertEqual(result, expected)
 
 
@@ -106,26 +99,6 @@ class TestGenerateEntityUri(BadgrTestCase):
         self.assertNotEqual(result1, result2)
 
 
-class TestFirstNodeMatch(BadgrTestCase):
-    def test_finds_matching_node(self):
-        graph = [{"id": 1, "name": "first"}, {"id": 2, "name": "second"}, {"id": 3, "name": "third"}]
-        condition = {"id": 2}
-        result = first_node_match(graph, condition)
-        self.assertEqual(result, {"id": 2, "name": "second"})
-
-    def test_returns_none_when_no_match(self):
-        graph = [{"id": 1, "name": "first"}]
-        condition = {"id": 2}
-        result = first_node_match(graph, condition)
-        self.assertIsNone(result)
-
-    def test_matches_multiple_conditions(self):
-        graph = [{"id": 1, "name": "first", "type": "A"}, {"id": 2, "name": "second", "type": "B"}]
-        condition = {"id": 2, "type": "B"}
-        result = first_node_match(graph, condition)
-        self.assertEqual(result, {"id": 2, "name": "second", "type": "B"})
-
-
 class TestListOf(BadgrTestCase):
     def test_none_returns_empty_list(self):
         result = list_of(None)
@@ -140,19 +113,8 @@ class TestListOf(BadgrTestCase):
         result = list_of("test")
         self.assertEqual(result, ["test"])
 
-
-class TestDecompressionBombCheck(BadgrTestCase):
-    def test_small_image_returns_false(self):
-        mock_image = Mock()
-        mock_image.size = (100, 100)
-        result = _decompression_bomb_check(mock_image, max_pixels=20000)
-        self.assertFalse(result)
-
-    def test_large_image_returns_true(self):
-        mock_image = Mock()
-        mock_image.size = (1000, 1000)
-        result = _decompression_bomb_check(mock_image, max_pixels=500000)
-        self.assertTrue(result)
+        result = list_of((1, 2, 3))
+        self.assertEqual(result, [(1, 2, 3)])
 
 
 class TestOriginSettingsObject(BadgrTestCase):
