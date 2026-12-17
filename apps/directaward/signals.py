@@ -49,4 +49,4 @@ def direct_award_audit_trail(sender, user, request, direct_award_id, badgeclass_
             f"direct_award_audit_trail created {audit_trail.id}  for user {audit_trail.user} and directaward {direct_award_id}"  # noqa: E501, G004
         )
     except Exception as e:  # noqa: BLE001
-        logger.error("direct_award_audit_trail request: %s, error: %s" % (request, e))  # noqa: G002, TRY400, UP031
+        logger.error(f"direct_award_audit_trail request: {request}, error: {e}")  # noqa: G004, TRY400

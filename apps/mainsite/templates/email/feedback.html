@@ -6,9 +6,8 @@
 
 {% block content %}
 
-
 <p>Hi,</p>
-<p>User {{ current_user.name }} has provided the following feedback for environment {{ environment }} at {{ date }}:</p>
+<p>User {{ current_user.full_name }} has provided the following feedback for environment {{ environment }} at {{ date }}:</p>
 
 <div>
   <p>{{ message }}</p>

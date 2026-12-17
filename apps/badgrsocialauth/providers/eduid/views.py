@@ -44,7 +44,7 @@ def encode(username, password):  # client_id, secret
         }
         logger.error(message)
         raise Exception(message)  # noqa: TRY002
-    username_password = "%s:%s" % (username, password)  # noqa: UP031
+    username_password = f"{username}:{password}"
     return "Basic " + b64encode(username_password.encode()).decode()
 
 
@@ -101,7 +101,7 @@ def callback(request):  # noqa: PLR0911
     # 1. Exchange callback Token for access token
     payload = {
         "grant_type": "authorization_code",
-        "redirect_uri": "%s/account/eduid/login/callback/" % settings.HTTP_ORIGIN,  # noqa: UP031
+        "redirect_uri": f"{settings.HTTP_ORIGIN}/account/eduid/login/callback/",
         "code": code,
         "client_id": settings.EDU_ID_CLIENT,
         "client_secret": settings.EDU_ID_SECRET,
@@ -118,7 +118,7 @@ def callback(request):  # noqa: PLR0911
         timeout=60,
     )
     if response.status_code != HTTPStatus.OK:
-        error = "Server error: User info endpoint error (http %s). Try alternative login methods" % response.status_code  # noqa: UP031
+        error = f"Server error: User info endpoint error (http {response.status_code}). Try alternative login methods"
         logger.debug(error)
         return render_authentication_error(request, EduIDProvider.id, error=error)
 

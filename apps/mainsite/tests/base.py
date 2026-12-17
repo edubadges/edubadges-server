@@ -1,4 +1,5 @@
 import base64
+import logging
 import os
 import random
 import string
@@ -7,6 +8,7 @@ import uuid
 from allauth.socialaccount.models import SocialAccount
 from badgeuser.models import BadgeUser, Terms, TermsUrl
 from directaward.models import DirectAward, DirectAwardBundle
+from django.conf import settings
 from graphene.test import Client as GrapheneClient
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, Issuer
@@ -73,7 +75,7 @@ class SetupHelper:
 
     def get_image_data(self, path):
         with open(path, "rb") as file:
-            return "data:image/jpg;base64,%s" % base64.b64encode(file.read()).decode()  # noqa: UP031
+            return f"data:image/jpg;base64,{base64.b64encode(file.read()).decode()}"
 
     def _make_email_primary(self, user):
         email = user.cached_emails()[0]
@@ -97,7 +99,7 @@ class SetupHelper:
 
     def authenticate(self, user):
         self.client.logout()
-        return self.client._login(user, backend="oauth2_provider.backends.OAuth2Backend")
+        return self.client.force_login(user, backend="oauth2_provider.backends.OAuth2Backend")
 
     def setup_teacher(self, first_name="", last_name="", authenticate=False, institution=None, email=None):  # noqa: FBT002
         if not first_name:
@@ -337,7 +339,8 @@ class BadgrTestCase(SetupHelper, APITransactionTestCase):
     def setUp(self):
         super().setUp()
 
-        from django.conf import settings  # noqa: PLC0415
+        logging.disable(logging.CRITICAL)
+        self.addCleanup(logging.disable, logging.NOTSET)
 
         badgr_app_id = settings.BADGR_APP_ID
         self.badgr_app = BadgrApp.objects.get_or_create(pk=badgr_app_id)[0]
