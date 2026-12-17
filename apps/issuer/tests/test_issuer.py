@@ -1,5 +1,4 @@
 import copy
-import json
 import os
 
 from directaward.models import DirectAward
@@ -23,7 +22,7 @@ class IssuerAPITest(BadgrTestCase):
         badgeclass = self.setup_badgeclass(issuer=issuer)
         assertion = self.setup_assertion(recipient=student, badgeclass=badgeclass, created_by=teacher1)
         post_data = {"revocation_reason": "revocation_reason", "assertions": [{"entity_id": assertion.entity_id}]}
-        response = self.client.post("/issuer/revoke-assertions", json.dumps(post_data), content_type="application/json")
+        response = self.client.post("/issuer/revoke-assertions", post_data, content_type="application/json")
         self.assertEqual(response.status_code, 200)
 
     def test_create_issuer(self):
@@ -31,13 +30,13 @@ class IssuerAPITest(BadgrTestCase):
         self.setup_staff_membership(teacher1, teacher1.institution, may_create=True)
         faculty = self.setup_faculty(institution=teacher1.institution)
         issuer_json["faculty"] = faculty.entity_id
-        response = self.client.post("/issuer/create", json.dumps(issuer_json), content_type="application/json")
+        response = self.client.post("/issuer/create", issuer_json, content_type="application/json")
         self.assertEqual(201, response.status_code)
         del issuer_json["image_english"]
         del issuer_json["image_dutch"]
         issuer_json["name_english"] = "other_name"
         issuer_json["name_dutch"] = "andere_naam"
-        response = self.client.post("/issuer/create", json.dumps(issuer_json), content_type="application/json")
+        response = self.client.post("/issuer/create", issuer_json, content_type="application/json")
         created_no_image_issuer = Issuer.objects.get(entity_id=response.data["entity_id"])
         self.assertEqual(response.data["image_english"], created_no_image_issuer.institution.image_url())
 
@@ -46,9 +45,108 @@ class IssuerAPITest(BadgrTestCase):
         self.setup_staff_membership(teacher1, teacher1.institution, may_read=True)
         faculty = self.setup_faculty(institution=teacher1.institution)
         issuer_json["faculty"] = faculty.entity_id
-        response = self.client.post("/issuer/create", json.dumps(issuer_json), content_type="application/json")
+        response = self.client.post("/issuer/create", issuer_json, content_type="application/json")
         self.assertEqual(400, response.status_code)
         self.assertEqual(str(response.data["fields"]["error_message"]), "You don't have the necessary permissions")
+
+    def test_may_not_move_issuer_to_other_institution(self):
+        """A user cannot move an issuer to a faculty at another institution."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+
+        # Issuer at institution A
+        faculty_a = self.setup_faculty(institution=teacher1.institution)
+        issuer = self.setup_issuer(faculty=faculty_a, created_by=teacher1)
+
+        # Faculty at institution B (different institution)
+        institution_b = self.setup_institution()
+        faculty_b = self.setup_faculty(institution=institution_b)
+
+        update_data = copy.deepcopy(issuer_json)
+        update_data["faculty"] = faculty_b.entity_id
+
+        response = self.client.put(f"/issuer/edit/{issuer.entity_id}", update_data, content_type="application/json")
+        self.assertEqual(400, response.status_code)
+        self.assertEqual(
+            str(response.data["fields"]["error_message"]),
+            "You don't have the necessary permissions to move this issuer to the new faculty",
+        )
+
+    def test_may_update_issuer_same_institution(self):
+        """A user with may_update on the institution can update an issuer without changing the faculty."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+        faculty = self.setup_faculty(institution=teacher1.institution)
+        issuer = self.setup_issuer(faculty=faculty, created_by=teacher1)
+        update_data = {
+            "name_english": "Updated Issuer Name",
+            "name_dutch": "Bijgewerkte Uitgever Naam",
+            "description_english": "Updated description",
+            "description_dutch": "Bijgewerkte beschrijving",
+            "url_english": "https://updated.example.com",
+            "url_dutch": "https://bijgewerkt.example.nl",
+            "email": "updated@testies.test",
+            "faculty": faculty.entity_id,
+        }
+        response = self.client.put(f"/issuer/edit/{issuer.entity_id}", update_data, content_type="application/json")
+        self.assertEqual(200, response.status_code)
+        issuer.refresh_from_db()
+        self.assertEqual(issuer.name_english, "Updated Issuer Name")
+        self.assertEqual(issuer.faculty.id, faculty.id)
+
+    def test_may_update_badgeclass_same_issuer(self):
+        """A user with may_update on the issuer can update a badgeclass without changing the issuer."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        faculty = self.setup_faculty(institution=teacher1.institution)
+        issuer = self.setup_issuer(faculty=faculty, created_by=teacher1)
+        self.setup_staff_membership(teacher1, issuer, may_update=True)
+        badgeclass = self.setup_badgeclass(issuer=issuer)
+
+        update_data = copy.deepcopy(badgeclass_json)
+        update_data["issuer"] = issuer.entity_id
+        update_data["badge_class_type"] = BadgeClass.BADGE_CLASS_TYPE_REGULAR
+        update_data["name"] = "Updated Badgeclass Name"
+        update_data["description"] = "Updated description"
+
+        response = self.client.put(
+            f"/issuer/badgeclasses/edit/{badgeclass.entity_id}",
+            data=update_data,
+            content_type="application/json",
+        )
+        self.assertEqual(200, response.status_code)
+        badgeclass.refresh_from_db()
+        self.assertEqual(badgeclass.name, "Updated Badgeclass Name")
+        self.assertEqual(badgeclass.issuer.id, issuer.id)
+
+    def test_may_not_move_badgeclass_to_other_issuer(self):
+        """A user cannot move a badgeclass to an issuer at another institution (fix for Bevinding 2a)."""
+        teacher1 = self.setup_teacher(authenticate=True)
+        self.setup_staff_membership(teacher1, teacher1.institution, may_update=True)
+
+        # Issuer at institution A
+        faculty_a = self.setup_faculty(institution=teacher1.institution)
+        issuer_a = self.setup_issuer(faculty=faculty_a, created_by=teacher1)
+        badgeclass = self.setup_badgeclass(issuer=issuer_a)
+
+        # Issuer at institution B (different institution)
+        institution_b = self.setup_institution()
+        faculty_b = self.setup_faculty(institution=institution_b)
+        issuer_b = self.setup_issuer(faculty=faculty_b, created_by=teacher1)
+
+        update_data = copy.deepcopy(badgeclass_json)
+        update_data["issuer"] = issuer_b.entity_id
+        update_data["badge_class_type"] = BadgeClass.BADGE_CLASS_TYPE_REGULAR
+
+        response = self.client.put(
+            f"/issuer/badgeclasses/edit/{badgeclass.entity_id}",
+            data=update_data,
+            content_type="application/json",
+        )
+        self.assertEqual(400, response.status_code)
+        self.assertEqual(
+            str(response.data["fields"]["error_message"]),
+            "You don't have the necessary permissions to move this badgeclass to the new issuer",
+        )
 
     def test_create_badgeclass(self):
         teacher1 = self.setup_teacher(authenticate=True)
@@ -59,7 +157,7 @@ class IssuerAPITest(BadgrTestCase):
         badgeclass_json_copy["issuer"] = issuer.entity_id
         badgeclass_json_copy["badge_class_type"] = BadgeClass.BADGE_CLASS_TYPE_REGULAR
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual(201, response.status_code)
 
@@ -82,7 +180,7 @@ class IssuerAPITest(BadgrTestCase):
         ]
         badgeclass_json_copy["alignments"] = alignment_json
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual(201, response.status_code)
 
@@ -98,25 +196,25 @@ class IssuerAPITest(BadgrTestCase):
         badgeclass_json_copy["issuer"] = issuer.entity_id
         badgeclass_json_copy["badge_class_type"] = BadgeClass.BADGE_CLASS_TYPE_REGULAR
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual("215", str(response.data["fields"]["error_code"]))
         badgeclass_json_copy["formal"] = False
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual(201, response.status_code)
         teacher1.institution.grondslag_formeel = Institution.GRONDSLAG_GERECHTVAARDIGD_BELANG
         teacher1.institution.grondslag_informeel = None
         teacher1.institution.save()
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual("216", str(response.data["fields"]["error_code"]))
         badgeclass_json_copy["formal"] = True
         badgeclass_json_copy["name"] = "And now for something completely different"
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual(201, response.status_code)
 
@@ -131,7 +229,7 @@ class IssuerAPITest(BadgrTestCase):
         image_base64 = self.get_image_data(image_path)
         badgeclass_json_copy["image"] = image_base64
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual(400, response.status_code)
         self.assertTrue(bool(str(response.data["fields"]["error_message"]["image"][0]["error_message"])))
@@ -145,7 +243,7 @@ class IssuerAPITest(BadgrTestCase):
         badgeclass_json_copy["issuer"] = issuer.entity_id
         badgeclass_json_copy["badge_class_type"] = BadgeClass.BADGE_CLASS_TYPE_REGULAR
         response = self.client.post(
-            "/issuer/badgeclasses/create", json.dumps(badgeclass_json_copy), content_type="application/json"
+            "/issuer/badgeclasses/create", badgeclass_json_copy, content_type="application/json"
         )
         self.assertEqual(400, response.status_code)
         self.assertEqual(str(response.data["fields"]["error_message"]), "You don't have the necessary permissions")
@@ -210,7 +308,7 @@ class IssuerAPITest(BadgrTestCase):
         self.assertEqual(issuer_response.status_code, 204)
         self.assertTrue(self.instance_is_removed(badgeclass))
         self.assertTrue(self.instance_is_removed(issuer))
-        self.assertEqual(faculty.cached_issuers().__len__(), 0)
+        self.assertEqual(len(faculty.cached_issuers()), 0)
 
     def test_enroll_and_award_badge(self):
         teacher1 = self.setup_teacher()
@@ -226,11 +324,9 @@ class IssuerAPITest(BadgrTestCase):
         terms = badgeclass._get_terms()
         accept_terms_body = [{"terms_entity_id": terms.entity_id, "accepted": True}]
         terms_accept_response = self.client.post(  # noqa: F841
-            "/user/terms/accept", json.dumps(accept_terms_body), content_type="application/json"
+            "/user/terms/accept", accept_terms_body, content_type="application/json"
         )
-        enrollment_response = self.client.post(
-            "/lti_edu/enroll", json.dumps(enroll_body), content_type="application/json"
-        )
+        enrollment_response = self.client.post("/lti_edu/enroll", enroll_body, content_type="application/json")
         self.assertEqual(enrollment_response.status_code, 201)
         self.client.logout()
         self.authenticate(teacher1)
@@ -254,7 +350,7 @@ class IssuerAPITest(BadgrTestCase):
         }
         failure_response = self.client.post(
             f"/issuer/badgeclasses/award-enrollments/{badgeclass.entity_id}",
-            json.dumps(award_body),
+            data=award_body,
             content_type="application/json",
         )
         self.assertEqual(failure_response.status_code, 400)
@@ -262,7 +358,7 @@ class IssuerAPITest(BadgrTestCase):
         award_body["enrollments"][0]["evidence_items"][0]["evidence_url"] = "https://www.valid.com"
         award_response = self.client.post(
             f"/issuer/badgeclasses/award-enrollments/{badgeclass.entity_id}",
-            json.dumps(award_body),
+            data=award_body,
             content_type="application/json",
         )
         assertion = student.cached_badgeinstances().first()
@@ -288,7 +384,7 @@ class IssuerAPITest(BadgrTestCase):
         enrollment = StudentsEnrolled.objects.create(user=student, badge_class=badgeclass)
         response = self.client.put(
             reverse("api_lti_edu_update_enrollment", kwargs={"entity_id": enrollment.entity_id}),
-            data=json.dumps({"denyReason": "Not eligible"}),
+            data={"denyReason": "Not eligible"},
             content_type="application/json",
         )
         self.assertEqual(response.status_code, 200)
@@ -341,46 +437,6 @@ class IssuerPublicAPITest(BadgrTestCase):
         self.assertEqual(response.data["validated_name"], assertion.get_validated_name())
 
 
-# class IssuerExtensionsTest(BadgrTestCase):
-#
-#     TODO: this test cannot run, because you cannot verify extensions as their @context is hosted on the same machine  # noqa: E501, FIX002, TD002, TD003
-#     def test_create_edit_remove_issuer_extensions(self):
-#         teacher1 = self.setup_teacher(authenticate=True)
-#         self.setup_staff_membership(teacher1, teacher1.institution, may_create=True, may_read=True, may_update=True)  # noqa: E501
-#         faculty = self.setup_faculty(institution=teacher1.institution)
-#         issuer_json['faculty'] = faculty.entity_id
-#         response = self.client.post('/issuer/create', json.dumps(issuer_json), content_type='application/json')  # noqa: E501
-#         issuer = Issuer.objects.get(entity_id=response.data['entity_id'])
-#         self.assertEqual(issuer.extension_items.__len__(), 1)
-#         extensions = issuer_json.pop('extensions')
-#         issuer_json['extensions'] = {}
-#         response = self.client.put('/issuer/edit/{}'.format(issuer.entity_id), json.dumps(issuer_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(issuer.extension_items.__len__(), 0)
-#         issuer_json['extensions'] = extensions
-#         response = self.client.put('/issuer/edit/{}'.format(issuer.entity_id), json.dumps(issuer_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(issuer.extension_items.__len__(), 1)
-#
-#     TODO: this test cannot run, because you cannot verify extensions as their @context is hosted on the same machine  # noqa: E501, FIX002, TD002, TD003
-#     def test_create_edit_remove_badgeclass_extensions(self):
-#         teacher1 = self.setup_teacher(authenticate=True)
-#         self.setup_staff_membership(teacher1, teacher1.institution, may_create=True, may_read=True, may_update=True)  # noqa: E501
-#         faculty = self.setup_faculty(institution=teacher1.institution)
-#         issuer = self.setup_issuer(faculty=faculty, created_by=teacher1)
-#         badgeclass_json['issuer'] = issuer.entity_id
-#         response = self.client.post('/issuer/badgeclasses/create', json.dumps(badgeclass_json), content_type='application/json')  # noqa: E501
-#         badgeclass = BadgeClass.objects.get(entity_id=response.data['entity_id'])
-#         self.assertEqual(badgeclass.extension_items.__len__(), 2)
-#         ects_extension = badgeclass_json['extensions'].pop('extensions:ECTSExtension')
-#         response = self.client.put('/issuer/badgeclasses/edit/{}'.format(badgeclass.entity_id), json.dumps(badgeclass_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(badgeclass.extension_items.__len__(), 1)
-#         badgeclass_json['extensions']['extensions:ECTSExtension'] = ects_extension
-#         response = self.client.put('/issuer/badgeclasses/edit/{}'.format(badgeclass.entity_id), json.dumps(badgeclass_json), content_type='application/json')  # noqa: E501
-#         self.assertEqual(badgeclass.extension_items.__len__(), 2)
-#
-#     def test_institution_vars_end_up_in_issuer_json_as_extensions(self):
-#         pass
-
-
 class IssuerModelsTest(BadgrTestCase):
     def test_issuer_uniqueness_constraint(self):
         """Checks if uniquness constraints on name trigger for Issuers"""
@@ -429,8 +485,8 @@ class IssuerModelsTest(BadgrTestCase):
         self.assertTrue(self.instance_is_removed(issuer))
         self.assertTrue(self.instance_is_removed(badgeclass))
         self.assertTrue(self.instance_is_removed(staff))
-        self.assertEqual(teacher1.cached_badgeclass_staffs().__len__(), 0)
-        self.assertEqual(faculty.cached_issuers().__len__(), 0)
+        self.assertEqual(len(teacher1.cached_badgeclass_staffs()), 0)
+        self.assertEqual(len(faculty.cached_issuers()), 0)
 
     def test_recursive_archiving(self):
         """test archiving from Faculty down to Badgeclass and the uniqueness constraints on name that go with it"""
@@ -451,10 +507,10 @@ class IssuerModelsTest(BadgrTestCase):
         self.assertTrue(self.reload_from_db(issuer).archived)
         self.assertTrue(self.reload_from_db(badgeclass).archived)
         self.assertTrue(self.instance_is_removed(staff))
-        self.assertEqual(teacher1.cached_badgeclass_staffs().__len__(), 0)
-        self.assertEqual(faculty.cached_issuers().__len__(), 1)
-        self.assertEqual(issuer.cached_badgeclasses().__len__(), 1)
-        self.assertEqual(teacher1.institution.cached_faculties().__len__(), 1)
+        self.assertEqual(len(teacher1.cached_badgeclass_staffs()), 0)
+        self.assertEqual(len(faculty.cached_issuers()), 1)
+        self.assertEqual(len(issuer.cached_badgeclasses()), 1)
+        self.assertEqual(len(teacher1.institution.cached_faculties()), 1)
 
     def test_badgeinstance_get_json(self):
         teacher1 = self.setup_teacher()
@@ -652,7 +708,22 @@ class IssuerSchemaTest(BadgrTestCase):
         issuer = self.setup_issuer(teacher1, faculty=faculty)
         badgeclass = self.setup_badgeclass(issuer)
         self.setup_direct_award(badgeclass)
-        query = "query foo {badgeClasses {entityId contentTypeId directAwards {entityId badgeclass {entityId} } terms {entityId termsUrl {url excerpt language}}}}"  # noqa: E501
+        query = """
+            query foo {
+                badgeClasses {
+                    entityId
+                    contentTypeId
+                    directAwards {
+                        entityId
+                        badgeclass {entityId}
+                    }
+                    terms {
+                        entityId
+                        termsUrl {url excerpt language}
+                    }
+                }
+            }
+        """
         response = self.graphene_post(teacher1, query)
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["contentTypeId"]))
         self.assertTrue(bool(response["data"]["badgeClasses"][0]["entityId"]))

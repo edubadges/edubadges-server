@@ -29,6 +29,7 @@ class TestClientIpFromRequest(TestCase):
     """new"""
 
     def setUp(self):
+        super().setUp()
         self.factory = RequestFactory()
 
     def test_ip_from_x_forwarded_for_header(self):

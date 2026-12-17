@@ -1,5 +1,3 @@
-import json
-
 from unittest.mock import Mock, patch
 
 from mainsite.tests import BadgrTestCase
@@ -39,7 +37,7 @@ class TestCredentialsView(Ob3TestCase):
 
         response = self.client.post(
             self.URL,
-            data=json.dumps({"badge_entity_id": assertion.entity_id}),
+            data={"badge_entity_id": assertion.entity_id},
             content_type="application/json",
             **AUTH_HEADER,
         )
@@ -63,7 +61,7 @@ class TestCredentialsView(Ob3TestCase):
 
         response = self.client.post(
             self.URL,
-            data=json.dumps({"badge_entity_id": "999999"}),
+            data={"badge_entity_id": "999999"},
             content_type="application/json",
             **AUTH_HEADER,
         )
@@ -78,7 +76,7 @@ class TestCredentialsView(Ob3TestCase):
 
         response = self.client.post(
             self.URL,
-            data=json.dumps({"badge_entity_id": assertion.entity_id}),
+            data={"badge_entity_id": assertion.entity_id},
             content_type="application/json",
             **AUTH_HEADER,
         )
@@ -96,7 +94,7 @@ class TestCredentialsView(Ob3TestCase):
 
         response = self.client.post(
             self.URL,
-            data=json.dumps({"badge_entity_id": assertion.entity_id}),
+            data={"badge_entity_id": assertion.entity_id},
             content_type="application/json",
             **AUTH_HEADER,
         )
@@ -108,14 +106,12 @@ class TestCredentialsView(Ob3TestCase):
 
         # Authenticated (force_authenticate), but no Authorization header to forward.
         response = self.client.post(
-            self.URL, data=json.dumps({"badge_entity_id": assertion.entity_id}), content_type="application/json"
+            self.URL, data={"badge_entity_id": assertion.entity_id}, content_type="application/json"
         )
 
         self.assertEqual(response.status_code, 400)
 
     def test_unauthenticated_request_is_rejected(self):
-        response = self.client.post(
-            self.URL, data=json.dumps({"badge_entity_id": "1"}), content_type="application/json"
-        )
+        response = self.client.post(self.URL, data={"badge_entity_id": "1"}, content_type="application/json")
 
         self.assertEqual(response.status_code, 403)

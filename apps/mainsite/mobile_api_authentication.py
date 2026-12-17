@@ -101,8 +101,10 @@ class MobileAPIAuthentication(BaseAuthentication):
                 f"MobileAPIAuthentication TemporaryUser {introspect_json['email']} not allowed to access {request.path}"  # noqa: G004
             )
             raise AuthenticationFailed("Authentication credentials were not provided.")
-        # SocialAccount always has a User
+
+        # Sync user fields
         user = social_account.user
+
         agree_terms_endpoint = request.path == GENERAL_TERMS_PATH
         profile_endpoint = request.path == PROFILE_PATH
         if login_endpoint or agree_terms_endpoint or profile_endpoint:

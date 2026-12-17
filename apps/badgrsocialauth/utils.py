@@ -6,6 +6,7 @@ import urllib.request
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.providers.base import ProviderAccount
 from django.conf import settings
+from django.db import transaction
 
 # from badgeuser.models import TermsVersion
 from mainsite.models import BadgrApp
@@ -104,19 +105,18 @@ def get_verified_user(auth_token):
     return verified_user
 
 
+@transaction.atomic
 def update_user_params(user, userinfo):
     if userinfo.get("given_name"):
         user.first_name = userinfo["given_name"]
-        user.save()
     if userinfo.get("family_name"):
         user.last_name = userinfo["family_name"]
-        user.save()
     if userinfo.get("email"):
         user.email = userinfo["email"].lower()
-        for email in user.email_items:
+        for email in user.cached_emails():
             email.delete()
         EmailAddress.objects.create(email=userinfo["email"], verified=True, primary=True, user=user)
-        user.save()
+    user.save(update_fields=["first_name", "last_name", "email"])
 
 
 def get_privacy_content(name):

@@ -4,21 +4,19 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: badgr
-    command: "./docker/entrypoint.sh"
+    command: python ./manage.py runserver --verbosity 2 0.0.0.0:8000
     volumes:
       - .:/app:Z
-    working_dir: /app
     environment:
       # Be sure to set BADGR_DB_PASSWORD when running docker-compose
       - ACCOUNT_SALT=secret
       - ALLOW_SEEDS=1
       - BADGR_APP_ID=1
-      - BADGR_DB_HOST=badgr_mysql_db
-      - BADGR_DB_NAME=badgr
-      - BADGR_DB_PASSWORD=${BADGR_DB_PASSWORD}
+      - BADGR_DB_HOST=db
       - BADGR_DB_PORT=3306
+      - BADGR_DB_NAME=badgr
       - BADGR_DB_USER=badgr
+      - BADGR_DB_PASSWORD=${BADGR_DB_PASSWORD}
       - DEBUG=1
       - DJANGO_LOG_LEVEL=DEBUG
       - DEFAULT_DOMAIN=http://0.0.0.0:8000
@@ -66,7 +64,6 @@ services:
 
   db:
     image: mariadb:11
-    container_name: badgr_mysql_db
     environment:
       innodb_temp_data_file_path: /tmp/ibtmp1:12M:autoextend
       MARIADB_RANDOM_ROOT_PASSWORD: 1
@@ -83,14 +80,14 @@ services:
       timeout: 5s
       retries: 3
     volumes:
+      - ./docker/grant_test.sql:/docker-entrypoint-initdb.d/grant_test.sql:ro
       - db-data:/var/lib/mysql
       - db-tmp:/tmp
     networks:
       - edubadges-server
 
   mailcrab:
-    image: marlonb/mailcrab
-    container_name: mailcrab
+    image: marlonb/mailcrab:latest
     ports:
       - "1025:1025"
       - "1080:1080"
@@ -99,7 +96,6 @@ services:
 
   memcached:
     image: memcached:latest
-    container_name: memcached
     networks:
       - edubadges-server
 

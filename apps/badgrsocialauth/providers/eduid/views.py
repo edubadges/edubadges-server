@@ -251,9 +251,9 @@ def after_terms_agreement(request, **kwargs):  # noqa: C901, PLR0912, PLR0915
             )
             logger.info(f"Stored affiliations {info['eppn']} {info['schac_home_organization']}")  # noqa: G004
     validated_names = [info["validated_name"] for info in eppn_json if "validated_name" in info]
-    if request.user.validated_name and len(validated_names) == 0:
+    if request.user.validated_name and not validated_names:
         ret = HttpResponseRedirect(ret.url + "&revalidate-name=true")
-    if len(validated_names) > 0:
+    elif validated_names:
         # Use the preferred linked account for the validated_name.
         preferred_validated_name = [info["validated_name"] for info in eppn_json if info["preferred"]]
         if not preferred_validated_name:
@@ -284,8 +284,6 @@ def after_terms_agreement(request, **kwargs):  # noqa: C901, PLR0912, PLR0915
                 user.delete()
         except BadgeUser.DoesNotExist:  # type: ignore[attr-defined]
             pass
-
-        # We don't create welcome badges anymore
 
     return ret
 

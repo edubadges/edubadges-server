@@ -7,6 +7,7 @@ from ..settings import legacy_boolean_parsing  # noqa: TID252
 
 class TestLegacyBooleanParsing(TestCase):
     def setUp(self):
+        super().setUp()
         # Store any existing environment variables to restore them later
         self.original_env = os.environ.copy()
 

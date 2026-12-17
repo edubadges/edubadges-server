@@ -496,7 +496,7 @@ def add_watermark(uploaded_image, is_svg):
     if is_svg:
         pattern = re.compile(r"\.svg", re.IGNORECASE)
         image_name = pattern.sub(".png", image_name)
-    return InMemoryUploadedFile(byte_string, None, image_name, "image/png", byte_string.getvalue().__len__(), None)
+    return InMemoryUploadedFile(byte_string, None, image_name, "image/png", len(byte_string.getvalue()), None)
 
 
 def resize_image(uploaded_image):
@@ -516,7 +516,7 @@ def resize_image(uploaded_image):
         byte_string = io.BytesIO()
         new_image.save(byte_string, "PNG")
         return InMemoryUploadedFile(
-            byte_string, None, uploaded_image.name, "image/png", byte_string.getvalue().__len__(), None
+            byte_string, None, uploaded_image.name, "image/png", len(byte_string.getvalue()), None
         )
 
 
