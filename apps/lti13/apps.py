@@ -1,4 +1,4 @@
-from django.apps import AppConfig  # type: ignore  # noqa: PGH003
+from django.apps import AppConfig
 
 
 class PyLTI1p3ToolConfig(AppConfig):

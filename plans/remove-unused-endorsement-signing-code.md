@@ -131,6 +131,7 @@ Modify:
 - `apps/issuer/migrations/0122_*` — `RemoveField badgeinstance.signature`, `RemoveField badgeinstance.public_key_issuer` (Django orders these before the table drops; the FK is PROTECT)
 - `apps/signing/migrations/0007_*` — `RemoveModel` × 5 (table drops)
 - `apps/endorsement/migrations/0003_*` — `RemoveModel endorsement` (drops `endorsement_endorsement`)
+- `apps/lti13/migrations/0005_*` — `RemoveModel` × 3 (`LtiTool`, `LtiToolKey`, `LtiCourse`) and `RemoveField` for `lti_course` reverse relations
 - (optional, after DB check in staging/prod) one-off `RunSQL` migration dropping legacy `issuer_issuerstaff` if present
 
 ### Explicitly NOT touched (verified live or unrelated)
@@ -138,8 +139,21 @@ Modify:
 - `may_sign` permission field everywhere (staff models/serializers/admin, `insights/api.py:314`)
 - `notifications` app + `BadgeClassUserNotification` — used by LTI enrollments and the notification settings UI (only the endorsement-specific senders/emails are removed)
 - Email-unsubscribe HMAC signatures (`mainsite/models.py:51–74`, `mainsite/views.py:65`, `account_adapter.py:13`) — unrelated "signature"
-- LTI JWK public key (`lti13/models.py:25`) — unrelated
-- `edubadges-mobile-app` — no endorsement or signing references exist
+- LTI JWK public key (`lti13/models.py:25`) — **removed in the same PR** (see E. below); PyLTI1p3 dependency removed from `requirements.txt`
+- `edubadges-mobile-app` — no endorsement or signing references exist; has its own `lti_edu` enrollment references that are kept
+
+## E. `edubadges-server` — remove LTI 1.3 (`apps/lti13/`) in the same server PR (PR #410)
+
+Delete entirely (contents emptied, directory deleted in the same PR):
+- `apps/lti13/` — `views.py`, `api.py`, `urls.py`, `config.py`, `models.py`, `schema.py`, `serializers.py`, `admin.py`, `apps.py`, `migrations/`
+
+Modify:
+- `apps/mainsite/settings.py` — remove `"lti13"` from `INSTALLED_APPS` (around L78)
+- `apps/mainsite/urls.py` — remove `path("lti/", include("lti13.urls"))` + comment (L87–88)
+- `apps/mainsite/schema.py` — remove `import lti13.schema` (L8) and `lti13.schema.Query` from `Query` bases (L26)
+- `requirements.txt` — remove `git+https://github.com/edubadges/pylti1.3@master#egg=PyLTI1p3` (L95) and the `# PyLTI1p3==1.9.1` comment above it. The older `# lti==0.9.2` is already commented out and can stay.
+
+`apps/lti_edu/` is **kept entirely** — all student enrollment logic, SQL queries, mobile API endpoints, GraphQL fields, tests, and seeds remain unchanged. No other app imports from `lti13.models` except `mainsite.schema.py` and `mainsite/urls.py`, so removal is low-risk. The `lti13` models reference `Institution` and `BadgeClass` (migration ordering matters).
 
 ## Reuse
 
@@ -157,9 +171,10 @@ No new utilities needed; removal only. Conventions to follow:
 - [x] 5. **UI PR:** `npm run build` + manual smoke (see Verification); merge & **deploy UI**
 - [x] 6. **Server PR:** remove endorsement references in `issuer` (models/schema), `public` (public_api), `queries` (api + urls), `mainsite` (utils, urls, drf_spectacluar, templates), keep Endorsement model in models.py (needed for migration generation)
 - [x] 7. **Server PR:** remove signing code in `issuer`, `public`, `badgeuser`, `staff`, `mainsite`, env files, CI workflow, docker-compose; empty `apps/signing/models.py`
-- [x] 8. **Server PR:** `python manage.py makemigrations issuer staff signing endorsement`; review generated `RemoveField`/`RemoveModel` operations and dependency ordering (field removals before table drops; add `run_before` if a cycle appears)
+- [x] 7b. **Server PR:** remove LTI 1.3 — empty `apps/lti13/models.py`; remove `import lti13.schema` + `lti13.schema.Query` from `mainsite/schema.py`; remove `path("lti/", ...)` from `mainsite/urls.py`; remove `"lti13"` from `INSTALLED_APPS` in `mainsite/settings.py`; remove PyLTI1p3 from `requirements.txt`; delete `apps/lti13/` directory
+- [x] 8. **Server PR:** `python manage.py makemigrations issuer staff signing endorsement lti13`; review generated `RemoveField`/`RemoveModel` operations and dependency ordering (field removals before table drops; add `run_before` if a cycle appears)
 - [ ] 9. **Server PR:** full test suite + schema generation (see Verification); merge & deploy with `migrate`
-- [ ] 10. **Follow-up PR (after `migrate` ran in prod):** remove `"endorsement"` and `"signing"` from `INSTALLED_APPS`, delete `apps/endorsement/` and `apps/signing/` directories
+- [ ] 10. **Follow-up PR (after `migrate` ran in prod):** remove `"endorsement"` and `"signing"` from `INSTALLED_APPS`, delete `apps/endorsement/` and `apps/signing/` directories (lti13 directory and `INSTALLED_APPS` entry already removed in step 7b)
 - [ ] 11. (Optional, after DB check) RunSQL migration dropping legacy `issuer_issuerstaff` table if present
 
 ## Verification
@@ -173,17 +188,20 @@ No new utilities needed; removal only. Conventions to follow:
 **Server (PR 2):**
 - `python manage.py check` — no import errors after removals
 - `python manage.py makemigrations --check --dry-run` — clean after step 8
-- `python manage.py migrate` on a local DB — tables `signing_*` and `endorsement_endorsement` dropped, `signature`/`public_key_issuer` columns gone (psql `\d badgeinstance`)
+- `python manage.py migrate` on a local DB — tables `signing_*`, `endorsement_endorsement`, and `lti1p3_*` dropped, `signature`/`public_key_issuer` columns gone (psql `\d badgeinstance`); `lti_edu_*` tables remain
 - Run the test suite as in `.github/workflows/tests.yml` (env minus `TIME_STAMPED_OPEN_BADGES_BASE_URL`)
 - `python manage.py spectacular --file schema.yml` — no `pubkey`/`signing`/`endorsement` paths; diff vs old schema: only removed paths differ
-- Grep sweep in `apps/`: zero hits for `tsob`, `timestamping`, `chp`, `TIME_STAMPED`, `AssertionTimeStamp`, `PublicKeyIssuer`, `submit_for_timestamping`, `signing_password`, `issue_signed`, `signing_in_progress`, `Endorsement` (outside the emptied app dirs); `endorsement`/`signing` remain only in `INSTALLED_APPS` until PR 3
+- Grep sweep in `apps/`: zero hits for `tsob`, `timestamping`, `chp`, `TIME_STAMPED`, `AssertionTimeStamp`, `PublicKeyIssuer`, `submit_for_timestamping`, `signing_password`, `issue_signed`, `signing_in_progress`, `Endorsement` (outside the emptied app dirs); `endorsement`/`signing` remain only in `INSTALLED_APPS` until the follow-up PR; zero hits for `lti13`, `LtiCourse`, `LtiTool`, `PyLTI`, `pylti`; `lti_edu`, `StudentsEnrolled` remain (kept)
 - API contract: POST award-enrollments still 200s without `issue_signed`; `GET /public/badges/<id>?expand=endorsements` still 200s (unknown expand ignored) until server deploy, then simply absent
-- Post-deploy: `/endorsement/*`, `/queries/endorsement-badge-classes`, `/issuer/*timestamped*`, `*/pubkey` routes all 404; GraphQL introspection shows no `endorsements`/`endorsed` fields on BadgeClass; public badge JSON has no `endorsements`/`endorsed` keys
+- Post-deploy: `/endorsement/*`, `/queries/endorsement-badge-classes`, `/issuer/*timestamped*`, `*/pubkey` routes all 404; `/lti/*` routes all 404; GraphQL introspection shows no `endorsements`/`endorsed` fields on BadgeClass, no `lti_course`/`lti_tool` fields; public badge JSON has no `endorsements`/`endorsed` keys
 - Admin smoke: staff permission edit with `may_sign` still round-trips (field untouched)
 
 ## Risks / notes
 
 - **Deploy order matters:** UI must deploy before the server PR — otherwise the old UI 404s on endorsement calls.
+- **`lti13` is self-contained.** It only references `Institution` and `BadgeClass` from other apps; no other app imports from `lti13.models` except `mainsite.schema.py` and `mainsite/urls.py`. Removal is low-risk, but migration ordering matters (depends on `institution` and `issuer` apps).
+- **Existing LTI 1.3 tool data is lost.** `lti1p3_tool_key`, `lti1p3_tool`, and `lti1p3_lticourse` tables are dropped.
+- **`apps/lti_edu/` is kept entirely.** All student enrollment logic, SQL queries, mobile API endpoints, GraphQL fields, tests, and seeds remain unchanged.
 - Dropping `endorsement_endorsement` deletes any existing endorsement rows — acceptable, feature confirmed unused.
 - Public badge JSON loses `endorsements`/`endorsed` keys — the UI was the only known consumer; mobile app verified to have none.
 - Existing endorsement-related emails in flight (none expected) would be affected — ignore.
