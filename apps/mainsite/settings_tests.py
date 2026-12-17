@@ -4,3 +4,5 @@ from .settings import *  # noqa: F403
 LOGGING = {}
 DISABLE_AUTH_SIGNALS = True
 ENABLE_EXTENSION_VALIDATION = False
+
+DOMAIN = "edubadges.test"

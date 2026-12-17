@@ -99,7 +99,7 @@ class SetupHelper:
 
     def authenticate(self, user):
         self.client.logout()
-        return self.client._login(user, backend="oauth2_provider.backends.OAuth2Backend")
+        return self.client.force_login(user, backend="oauth2_provider.backends.OAuth2Backend")
 
     def setup_teacher(self, first_name="", last_name="", authenticate=False, institution=None, email=None):  # noqa: FBT002
         if not first_name:
