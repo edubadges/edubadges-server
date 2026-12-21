@@ -255,31 +255,6 @@ class DirectAwardBundle(BaseAuditedModel, BaseVersionedEntity, CacheModel):
     def recipient_emails(self):
         return [da.recipient_email for da in self.cached_direct_awards()]
 
-    def notify_recipients(self):
-        from badgeuser.models import BadgeUser  # noqa: PLC0415
-
-        html_message = EmailMessageMaker.create_direct_award_student_mail(self)
-        plain_text = strip_tags(html_message)
-        send_mail(
-            subject="Je hebt een edubadge ontvangen. You received an edubadge. Claim it now!",
-            message=plain_text,
-            html_message=html_message,
-            bcc=self.recipient_emails,
-        )
-
-        for user in BadgeUser.objects.filter(email__in=self.recipient_emails):
-            send_push_notification(
-                user=user,
-                title="Edubadge received",
-                body="You earned an edubadge, claim it now!",
-                data={
-                    "title_key": "push.badge_received_title",
-                    "body_key": "push.badge_received_body",
-                    "badge": self.badgeclass.name,
-                },
-                badge_count=user.direct_awards.count(),
-            )
-
     def notify_awarder(self):
         html_message = EmailMessageMaker.create_direct_award_bundle_mail(self)
         plain_text = strip_tags(html_message)
