@@ -1071,7 +1071,7 @@ class CatalogBadgeClassListView(generics.ListAPIView):
                 name="institution_type",
                 location="query",
                 required=False,
-                description="Filter badge classes by institution_type (MBO/HBO/WO)",
+                description="Filter badge classes by institution_type (MBO/HBO/WO/OTHER)",
             ),
         ],
         responses={
