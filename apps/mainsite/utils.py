@@ -9,17 +9,13 @@ import io
 import math
 import os
 import pathlib
-import re
 import urllib.parse
 import uuid
 
 from http import HTTPStatus
 from io import BytesIO
-from xml.etree.ElementTree import register_namespace
 
-import cairosvg
 import css_inline
-import defusedxml.ElementTree as defused_et  # noqa: N813, type: ignore[import-untyped]
 import requests
 
 from django.conf import settings
@@ -77,22 +73,6 @@ def filter_cache_key(key, key_prefix, version):
     return generated_key
 
 
-def verify_svg(fileobj):
-    """
-    Check if provided file is svg
-    from: https://gist.github.com/ambivalentno/9bc42b9a417677d96a21
-    """
-    fileobj.seek(0)
-    tag = None
-    try:
-        for event, el in defused_et.iterparse(fileobj, events=("start",)):  # noqa: B007
-            tag = el.tag
-            break
-    except defused_et.ParseError:
-        pass
-    return tag == "{http://www.w3.org/2000/svg}svg"
-
-
 def fetch_remote_file_to_storage(remote_url, upload_to=""):
     """
     Fetches a remote url, and stores it in DefaultStorage
@@ -128,14 +108,7 @@ def list_of(value):
 class EmailMessageMaker:
     @staticmethod
     def _create_example_image(badgeclass):
-        path = badgeclass.image.path
-        if path.endswith(".svg"):
-            with open(path, "rb") as input_svg:
-                svg = input_svg.read()
-                encoded = base64.b64encode(svg).decode()
-                return f"data:image/svg+xml;base64,{encoded}"
-        else:
-            background = Image.open(badgeclass.image.path).convert("RGBA")
+        background = Image.open(badgeclass.image.path).convert("RGBA")
 
         overlay = Image.open(finders.find("images/example_overlay.png")).convert("RGBA")
         if overlay.width != background.width:
@@ -431,21 +404,14 @@ def generate_image_url(image):
         return settings.HTTP_ORIGIN + default_storage.url(image.name)
 
 
-def add_watermark(uploaded_image, is_svg):
+def add_watermark(uploaded_image):
     text = "DEMO"
     angle = 45
     opacity = 0.85
     absolute = pathlib.Path().absolute()
     font = f"{absolute}/apps/mainsite/arial.ttf"
 
-    if is_svg:
-        svg_buf = io.BytesIO()
-        uploaded_image.file.seek(0)
-        c = cairosvg.svg2png(file_obj=uploaded_image)
-        svg_buf.write(c)
-        img = Image.open(svg_buf)
-    else:
-        img = Image.open(uploaded_image)
+    img = Image.open(uploaded_image)
 
     watermark = Image.new("RGBA", img.size, (0, 0, 0, 0))
     preferred_width = int(math.sqrt(int(math.pow(img.size[0], 2)) + int(math.pow(img.size[1], 2))))
@@ -466,11 +432,7 @@ def add_watermark(uploaded_image, is_svg):
     new_image = Image.composite(watermark, img, watermark)
     byte_string = io.BytesIO()
     new_image.save(byte_string, "PNG")
-    image_name = uploaded_image.name
-    if is_svg:
-        pattern = re.compile(r"\.svg", re.IGNORECASE)
-        image_name = pattern.sub(".png", image_name)
-    return InMemoryUploadedFile(byte_string, None, image_name, "image/png", len(byte_string.getvalue()), None)
+    return InMemoryUploadedFile(byte_string, None, uploaded_image.name, "image/png", len(byte_string.getvalue()), None)
 
 
 def resize_image(uploaded_image):
@@ -493,31 +455,3 @@ def resize_image(uploaded_image):
         return InMemoryUploadedFile(
             byte_string, None, uploaded_image.name, "image/png", len(byte_string.getvalue()), None
         )
-
-
-def scrub_svg_image(uploaded_image):
-    MALICIOUS_SVG_TAGS = ["script"]  # noqa: N806
-    MALICIOUS_SVG_ATTRIBUTES = ["onload"]  # noqa: N806
-    SVG_NAMESPACE = "http://www.w3.org/2000/svg"  # noqa: N806
-    uploaded_image.file.seek(0)
-    register_namespace("", SVG_NAMESPACE)
-    tree = defused_et.parse(uploaded_image.file)  # type: ignore[arg-type]
-    root = tree.getroot()  # type: ignore[union-attr]
-
-    # strip malicious tags
-    elements_to_strip = []
-    for tag_name in MALICIOUS_SVG_TAGS:
-        elements_to_strip.extend(root.findall(f"{{{SVG_NAMESPACE}}}{tag_name}"))  # type: ignore[attr-defined]
-    for e in elements_to_strip:
-        root.remove(e)  # type: ignore[attr-defined]
-
-    # strip malicious attributes
-    for el in tree.iter():
-        for attrib_name in MALICIOUS_SVG_ATTRIBUTES:
-            if attrib_name in el.attrib:
-                del el.attrib[attrib_name]
-
-    # write out scrubbed svg
-    buf = io.BytesIO()
-    tree.write(buf)
-    return InMemoryUploadedFile(buf, "image", uploaded_image.name, "image/svg+xml", buf.getbuffer().nbytes, "utf8")

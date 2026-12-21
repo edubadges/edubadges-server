@@ -1,26 +1,25 @@
 from mainsite.extensions_validators import BaseExtensionValidator
-from mainsite.utils import verify_svg
+from PIL import Image
 from rest_framework.exceptions import ValidationError
 
 
 class ValidImageValidator:
     """
-    Verify a value is file-like and is either a PNG or a SVG
+    Verify a value is file-like and is a PNG
     """
 
     def __call__(self, image):
         if image:
+            valid = True
             try:
-                from PIL import Image  # noqa: PLC0415
-
                 img = Image.open(image)
                 img.verify()
-            except Exception:  # noqa: BLE001
-                if not verify_svg(image):
-                    raise ValidationError("Invalid image.")  # noqa: B904
-            else:
                 if img.format != "PNG":
-                    raise ValidationError("Invalid PNG")
+                    valid = False
+            except Exception:  # noqa: BLE001
+                valid = False
+            if not valid:
+                raise ValidationError("Invalid PNG")
 
 
 class ExtensionValidator:

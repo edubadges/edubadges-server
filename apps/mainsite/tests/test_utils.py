@@ -1,11 +1,9 @@
 import hashlib
-import io
 import unittest
 
 from unittest.mock import Mock, patch
 
 from django.conf import settings
-from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.test import RequestFactory, override_settings
 from django.utils.html import escape
 from mainsite.tests.base import BadgrTestCase
@@ -19,8 +17,6 @@ from mainsite.utils import (
     generate_entity_uri,
     generate_image_url,
     list_of,
-    scrub_svg_image,
-    verify_svg,
 )
 
 
@@ -63,26 +59,6 @@ class TestFilterCacheKey(BadgrTestCase):
         expected = hashlib.md5(generated_key.encode(), usedforsecurity=False).hexdigest()
         result = filter_cache_key(key, prefix, version)
         self.assertEqual(result, expected)
-
-
-class TestVerifySvg(BadgrTestCase):
-    def test_valid_svg_returns_true(self):
-        svg_content = b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>'
-        fileobj = io.BytesIO(svg_content)
-        result = verify_svg(fileobj)
-        self.assertTrue(result)
-
-    def test_invalid_xml_returns_false(self):
-        invalid_content = b"not xml content"
-        fileobj = io.BytesIO(invalid_content)
-        result = verify_svg(fileobj)
-        self.assertFalse(result)
-
-    def test_non_svg_xml_returns_false(self):
-        xml_content = b'<?xml version="1.0"?><root></root>'
-        fileobj = io.BytesIO(xml_content)
-        result = verify_svg(fileobj)
-        self.assertFalse(result)
 
 
 class TestGenerateEntityUri(BadgrTestCase):
@@ -255,39 +231,6 @@ class TestGenerateImageUrl(BadgrTestCase):
         result = generate_image_url(mock_image)
 
         self.assertIsNone(result)
-
-
-class TestScrubSvgImage(BadgrTestCase):
-    def test_removes_script_tags(self):
-        svg_with_script = b"""<?xml version="1.0"?>
-        <svg xmlns="http://www.w3.org/2000/svg">
-            <script>alert('xss')</script>
-            <circle r="10"/>
-        </svg>"""
-
-        mock_file = Mock()
-        mock_file.file = io.BytesIO(svg_with_script)
-        mock_file.name = "test.svg"
-
-        result = scrub_svg_image(mock_file)
-
-        self.assertIsInstance(result, InMemoryUploadedFile)
-        self.assertEqual(result.name, "test.svg")
-
-    def test_removes_onload_attributes(self):
-        svg_with_onload = b"""<?xml version="1.0"?>
-        <svg xmlns="http://www.w3.org/2000/svg" onload="alert('xss')">
-            <circle r="10"/>
-        </svg>"""
-
-        mock_file = Mock()
-        mock_file.file = io.BytesIO(svg_with_onload)
-        mock_file.name = "test.svg"
-
-        result = scrub_svg_image(mock_file)
-
-        self.assertIsInstance(result, InMemoryUploadedFile)
-        self.assertEqual(result.name, "test.svg")
 
 
 if __name__ == "__main__":
