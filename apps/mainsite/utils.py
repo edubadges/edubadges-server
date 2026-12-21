@@ -403,7 +403,8 @@ def generate_image_url(image):
         return settings.HTTP_ORIGIN + default_storage.url(image.name)
 
 
-def add_watermark(uploaded_image, _is_svg=None):
+
+def add_watermark(uploaded_image):
     text = "DEMO"
     angle = 45
     opacity = 0.85

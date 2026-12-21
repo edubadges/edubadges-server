@@ -1,4 +1,5 @@
 from mainsite.extensions_validators import BaseExtensionValidator
+from PIL import Image
 from rest_framework.exceptions import ValidationError
 
 
@@ -9,19 +10,16 @@ class ValidImageValidator:
 
     def __call__(self, image):
         if image:
-
-            def _raise(message: str):
-                raise ValidationError(message)
-
+            valid = True
             try:
-                from PIL import Image  # noqa: PLC0415
-
                 img = Image.open(image)
                 img.verify()
                 if img.format != "PNG":
-                    _raise("Invalid PNG")
+                    valid = False
             except Exception:  # noqa: BLE001
-                _raise("Invalid image.")
+                valid = False
+            if not valid:
+                raise ValidationError("Invalid PNG")
 
 
 class ExtensionValidator:
