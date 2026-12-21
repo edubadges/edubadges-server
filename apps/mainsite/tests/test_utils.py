@@ -61,7 +61,6 @@ class TestFilterCacheKey(BadgrTestCase):
         self.assertEqual(result, expected)
 
 
-
 class TestGenerateEntityUri(BadgrTestCase):
     def test_generates_url_safe_string(self):
         result = generate_entity_uri()
@@ -232,7 +231,6 @@ class TestGenerateImageUrl(BadgrTestCase):
         result = generate_image_url(mock_image)
 
         self.assertIsNone(result)
-
 
 
 if __name__ == "__main__":

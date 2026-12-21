@@ -9,7 +9,6 @@ import io
 import math
 import os
 import pathlib
-import re
 import urllib.parse
 import uuid
 
@@ -109,7 +108,6 @@ def list_of(value):
 class EmailMessageMaker:
     @staticmethod
     def _create_example_image(badgeclass):
-        path = badgeclass.image.path
         background = Image.open(badgeclass.image.path).convert("RGBA")
 
         overlay = Image.open(finders.find("images/example_overlay.png")).convert("RGBA")
@@ -403,7 +401,6 @@ def generate_image_url(image):
         return settings.HTTP_ORIGIN + default_storage.url(image.name)
 
 
-
 def add_watermark(uploaded_image):
     text = "DEMO"
     angle = 45
@@ -455,4 +452,3 @@ def resize_image(uploaded_image):
         return InMemoryUploadedFile(
             byte_string, None, uploaded_image.name, "image/png", len(byte_string.getvalue()), None
         )
-
