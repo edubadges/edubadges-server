@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [9.9.0] - 2026-12-17
+
+- Add extra tests for direct award bundle creation
+- Convert empty strings correctly to None instead of the string None
+- Move user update to login endpoint instead of auth backend
+- Fix model fields
+- Wrap update user params in transaction
+- Update user params during login to sync user info from eduid
+- fix: block moving badgeclass/issuer/faculty to another institution (#422)
+- Remove unnecessary comments/commented code
+- Remove unused email_items property on BadgeUser
+- Add test verifying direct award with different email casing works
+- Support matching direct awards to users with different email casing
+- Add filter to exclude private and archived badges in badges response
+- Remove unused import
+- Remove unused dependencies
+- Remove unused backports.csv package and CSVDictRenderer
+- Bump Django to latest patch
+- Tell ty where the project root is
+- Ensure email addresses in tests are fake/safe
+- Add test to ensure grade_achieved is set on DirectAward
+- Update Docker setup
+- Remove unused testserver command and settings
+- Ensure badgr database user has permissions to create test database
+- Move some docs into docs directory
+
 ## [9.8.0] - 2026-12-09
 
 - fix: prevent mass assignment via provisionment data field (#418)
@@ -131,6 +157,8 @@ Backend: https://github.com/edubadges/edubadges-server/releases/tag/v9.2.0
 - Chore/clean up unused email template
 - Add unique constraint to user provisionment
 - Only send push notification if there is a user
+
+> > > > > > > develop
 
 ## [9.1.0] - 2026-06-15
 
