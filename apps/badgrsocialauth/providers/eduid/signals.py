@@ -44,4 +44,4 @@ def new_val_name_audit_trail(sender, user, old_validated_name, new_validated_nam
                 )
             logger.info(f"val_name_audit_trail created {audit_trail.id}  for user {audit_trail.user}")  # noqa: G004
     except Exception as e:  # noqa: BLE001
-        logger.error("val_name_audit_trail error: %s" % (e))  # noqa: G002, TRY400, UP031
+        logger.error(f"val_name_audit_trail error: {e}")  # noqa: G004, TRY400

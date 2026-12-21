@@ -14,7 +14,6 @@ from cachemodel.decorators import cached_method
 from cachemodel.managers import CacheModelManager
 from cachemodel.models import CacheModel
 from directaward.models import DirectAward, DirectAwardBundle
-from django.apps import apps
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
@@ -1211,20 +1210,6 @@ class BadgeInstance(BaseAuditedModel, ImageUrlGetterMixin, BaseVersionedEntity, 
             html_message=html_message,
             recipient_list=[self.user.email],
         )
-
-        # remove BadgeObjectiveAwards from badgebook if needed
-        if apps.is_installed("badgebook"):
-            try:
-                from badgebook.models import BadgeObjectiveAward  # noqa: PLC0415
-
-                try:
-                    award = BadgeObjectiveAward.cached.get(badge_instance_id=self.id)
-                except BadgeObjectiveAward.DoesNotExist:
-                    pass
-                else:
-                    award.delete()
-            except ImportError:
-                pass
 
     def get_extensions_manager(self):
         return self.badgeinstanceextension_set

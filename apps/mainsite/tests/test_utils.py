@@ -4,58 +4,49 @@ import unittest
 
 from unittest.mock import Mock, patch
 
+from django.conf import settings
 from django.core.files.uploadedfile import InMemoryUploadedFile
-from django.test import RequestFactory, TestCase
-
-from apps.mainsite.utils import (
+from django.test import RequestFactory, override_settings
+from django.utils.html import escape
+from mainsite.tests.base import BadgrTestCase
+from mainsite.utils import (
     EmailMessageMaker,
     OriginSettingsObject,
-    _decompression_bomb_check,
     admin_list_linkify,
     client_ip_from_request,
     fetch_remote_file_to_storage,
     filter_cache_key,
-    first_node_match,
     generate_entity_uri,
     generate_image_url,
     list_of,
     scrub_svg_image,
-    send_mail,
     verify_svg,
 )
 
 
-class TestClientIpFromRequest(TestCase):
-    """new"""
-
+class TestClientIpFromRequest(BadgrTestCase):
     def setUp(self):
         super().setUp()
         self.factory = RequestFactory()
 
     def test_ip_from_x_forwarded_for_header(self):
-        request = self.factory.get("/")
-        request.headers = {"x-forwarded-for": "192.168.1.1, 10.0.0.1"}
+        request = self.factory.get("/", headers={"x-forwarded-for": "192.168.1.1, 10.0.0.1"})
         result = client_ip_from_request(request)
         self.assertEqual(result, "192.168.1.1")
 
     def test_ip_from_remote_addr_when_no_forwarded_header(self):
-        request = self.factory.get("/")
-        request.headers = {}
-        request.META = {"REMOTE_ADDR": "127.0.0.1"}
+        request = self.factory.get("/", headers={})
         result = client_ip_from_request(request)
         self.assertEqual(result, "127.0.0.1")
 
     def test_empty_string_when_no_ip_available(self):
-        request = self.factory.get("/")
-        request.headers = {}
+        request = self.factory.get("/", headers={})
         request.META = {}
         result = client_ip_from_request(request)
         self.assertEqual(result, "")
 
 
-class TestFilterCacheKey(TestCase):
-    """new"""
-
+class TestFilterCacheKey(BadgrTestCase):
     def test_short_key_returns_as_is(self):
         key = "test_key"
         prefix = "prefix"
@@ -68,15 +59,13 @@ class TestFilterCacheKey(TestCase):
         key = "a" * 300
         prefix = "prefix"
         version = 1
-        result = filter_cache_key(key, prefix, version)
         generated_key = f"prefix:1:{key}"
         expected = hashlib.md5(generated_key.encode(), usedforsecurity=False).hexdigest()
+        result = filter_cache_key(key, prefix, version)
         self.assertEqual(result, expected)
 
 
-class TestVerifySvg(TestCase):
-    """new"""
-
+class TestVerifySvg(BadgrTestCase):
     def test_valid_svg_returns_true(self):
         svg_content = b'<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"></svg>'
         fileobj = io.BytesIO(svg_content)
@@ -96,9 +85,7 @@ class TestVerifySvg(TestCase):
         self.assertFalse(result)
 
 
-class TestGenerateEntityUri(TestCase):
-    """new"""
-
+class TestGenerateEntityUri(BadgrTestCase):
     def test_generates_url_safe_string(self):
         result = generate_entity_uri()
         self.assertIsInstance(result, str)
@@ -112,31 +99,7 @@ class TestGenerateEntityUri(TestCase):
         self.assertNotEqual(result1, result2)
 
 
-class TestFirstNodeMatch(TestCase):
-    """new"""
-
-    def test_finds_matching_node(self):
-        graph = [{"id": 1, "name": "first"}, {"id": 2, "name": "second"}, {"id": 3, "name": "third"}]
-        condition = {"id": 2}
-        result = first_node_match(graph, condition)
-        self.assertEqual(result, {"id": 2, "name": "second"})
-
-    def test_returns_none_when_no_match(self):
-        graph = [{"id": 1, "name": "first"}]
-        condition = {"id": 2}
-        result = first_node_match(graph, condition)
-        self.assertIsNone(result)
-
-    def test_matches_multiple_conditions(self):
-        graph = [{"id": 1, "name": "first", "type": "A"}, {"id": 2, "name": "second", "type": "B"}]
-        condition = {"id": 2, "type": "B"}
-        result = first_node_match(graph, condition)
-        self.assertEqual(result, {"id": 2, "name": "second", "type": "B"})
-
-
-class TestListOf(TestCase):
-    """new"""
-
+class TestListOf(BadgrTestCase):
     def test_none_returns_empty_list(self):
         result = list_of(None)
         self.assertEqual(result, [])
@@ -150,50 +113,31 @@ class TestListOf(TestCase):
         result = list_of("test")
         self.assertEqual(result, ["test"])
 
-
-class TestDecompressionBombCheck(TestCase):
-    """new"""
-
-    def test_small_image_returns_false(self):
-        mock_image = Mock()
-        mock_image.size = (100, 100)
-        result = _decompression_bomb_check(mock_image, max_pixels=20000)
-        self.assertFalse(result)
-
-    def test_large_image_returns_true(self):
-        mock_image = Mock()
-        mock_image.size = (1000, 1000)
-        result = _decompression_bomb_check(mock_image, max_pixels=500000)
-        self.assertTrue(result)
+        result = list_of((1, 2, 3))
+        self.assertEqual(result, [(1, 2, 3)])
 
 
-class TestOriginSettingsObject(TestCase):
-    """new"""
-
+class TestOriginSettingsObject(BadgrTestCase):
     def test_default_origin(self):
         origin_obj = OriginSettingsObject()
         self.assertEqual(origin_obj.DefaultOrigin, "http://localhost:8000")
+        self.assertEqual(origin_obj.HTTP, "http://localhost:8000")
+        self.assertEqual(origin_obj.DEFAULT_HTTP_PROTOCOL, "http")
 
-    @patch("apps.mainsite.utils.settings")
-    def test_http_property_uses_settings(self, mock_settings):
-        mock_settings.HTTP_ORIGIN = "https://example.com"
+    @override_settings(HTTP_ORIGIN="https://example.com")
+    def test_http_property_uses_settings(self):
         origin_obj = OriginSettingsObject()
-        result = origin_obj.HTTP
-        self.assertEqual(result, "https://example.com")
+        self.assertEqual(origin_obj.HTTP, "https://example.com")
 
-    @patch("apps.mainsite.utils.settings")
-    def test_default_http_protocol_extracts_scheme(self, mock_settings):
-        mock_settings.HTTP_ORIGIN = "https://example.com"
+    @override_settings(HTTP_ORIGIN="https://example.com")
+    def test_default_http_protocol_extracts_scheme(self):
         origin_obj = OriginSettingsObject()
-        result = origin_obj.DEFAULT_HTTP_PROTOCOL
-        self.assertEqual(result, "https")
+        self.assertEqual(origin_obj.DEFAULT_HTTP_PROTOCOL, "https")
 
 
-@patch("apps.mainsite.utils.requests")
-@patch("apps.mainsite.utils.DefaultStorage")
-class TestFetchRemoteFileToStorage(TestCase):
-    """new"""
-
+@patch("mainsite.utils.requests")
+@patch("mainsite.utils.DefaultStorage")
+class TestFetchRemoteFileToStorage(BadgrTestCase):
     def test_successful_fetch_and_store(self, mock_storage_class, mock_requests):
         mock_response = Mock()
         mock_response.status_code = 200
@@ -222,23 +166,7 @@ class TestFetchRemoteFileToStorage(TestCase):
         self.assertIsNone(storage_name)
 
 
-@patch("apps.mainsite.utils.settings")
-class TestSendMail(TestCase):
-    """new"""
-
-    @patch("apps.mainsite.utils.open_mail_in_browser")
-    @patch("apps.mainsite.utils.mail.EmailMessage")
-    def test_local_development_opens_in_browser(self, mock_email_message, mock_open_browser, mock_settings):
-        mock_settings.LOCAL_DEVELOPMENT_MODE = True
-
-        send_mail("Subject", "Message", ["test@example.com"], html_message="<html>Test</html>")
-
-        mock_open_browser.assert_called_once_with("<html>Test</html>")
-
-
-class TestAdminListLinkify(TestCase):
-    """new"""
-
+class TestAdminListLinkify(BadgrTestCase):
     def test_linkify_with_related_object(self):
         mock_obj = Mock()
         mock_related = Mock()
@@ -247,7 +175,7 @@ class TestAdminListLinkify(TestCase):
         mock_related._meta.model_name = "test_model"
         mock_obj.test_field = mock_related
 
-        with patch("apps.mainsite.utils.reverse") as mock_reverse:
+        with patch("mainsite.utils.reverse") as mock_reverse:
             mock_reverse.return_value = "/admin/url/"
             linkify_func = admin_list_linkify("test_field")
             result = linkify_func(mock_obj)
@@ -265,9 +193,7 @@ class TestAdminListLinkify(TestCase):
         self.assertEqual(result, "-")
 
 
-class TestEmailMessageMaker(TestCase):
-    """new"""
-
+class TestEmailMessageMaker(BadgrTestCase):
     def test_create_enrollment_denied_email(self):
         mock_enrollment = Mock()
         mock_enrollment.badge_class.public_url = "http://example.com/badge"
@@ -275,39 +201,36 @@ class TestEmailMessageMaker(TestCase):
         mock_enrollment.user.full_name = "John Doe"
         mock_enrollment.deny_reason = "Test reason"
 
-        with patch("apps.mainsite.utils.render_to_string") as mock_render:
-            mock_render.return_value = "rendered email"
-            result = EmailMessageMaker.create_enrollment_denied_email(mock_enrollment)
+        result = EmailMessageMaker.create_enrollment_denied_email(mock_enrollment)
 
-            self.assertEqual(result, "rendered email")
-            mock_render.assert_called_once()
+        self.assertIn("Test reason", result)
 
     def test_create_feedback_mail(self):
         mock_user = Mock()
         mock_user.full_name = "John Doe"
+        mock_user.email = "John@Doe.test"
         message = "Test feedback"
 
-        with patch("apps.mainsite.utils.render_to_string") as mock_render:  # noqa: SIM117
-            with patch("apps.mainsite.utils.settings") as mock_settings:
-                mock_settings.DOMAIN = "example.com"
-                mock_render.return_value = "rendered feedback"
+        result = EmailMessageMaker.create_feedback_mail(mock_user, message)
 
-                result = EmailMessageMaker.create_feedback_mail(mock_user, message)
+        self.assertIn("Test feedback", result)
+        self.assertIn(settings.DOMAIN, result)
+        self.assertIn("John Doe", result)
 
-                self.assertEqual(result, "rendered feedback")
-                mock_render.assert_called_once()
+        with self.subTest("Escaped feedback"):
+            message = "<a href='https://bad.test'>Test feedback</a>"
+            result = EmailMessageMaker.create_feedback_mail(mock_user, message)
+            self.assertIn(escape(message), result)
 
 
-@patch("apps.mainsite.utils.settings")
-class TestGenerateImageUrl(TestCase):
-    """new"""
-
+@patch("mainsite.utils.settings")
+class TestGenerateImageUrl(BadgrTestCase):
     def test_http_media_url_returns_storage_url(self, mock_settings):
         mock_settings.MEDIA_URL = "http://cdn.example.com/media/"
         mock_image = Mock()
         mock_image.name = "test.jpg"
 
-        with patch("apps.mainsite.utils.default_storage") as mock_storage:
+        with patch("mainsite.utils.default_storage") as mock_storage:
             mock_storage.url.return_value = "/media/test.jpg"
             result = generate_image_url(mock_image)
 
@@ -319,7 +242,7 @@ class TestGenerateImageUrl(TestCase):
         mock_image = Mock()
         mock_image.name = "test.jpg"
 
-        with patch("apps.mainsite.utils.default_storage") as mock_storage:
+        with patch("mainsite.utils.default_storage") as mock_storage:
             mock_storage.url.return_value = "/media/test.jpg"
             result = generate_image_url(mock_image)
 
@@ -334,9 +257,7 @@ class TestGenerateImageUrl(TestCase):
         self.assertIsNone(result)
 
 
-class TestScrubSvgImage(TestCase):
-    """new"""
-
+class TestScrubSvgImage(BadgrTestCase):
     def test_removes_script_tags(self):
         svg_with_script = b"""<?xml version="1.0"?>
         <svg xmlns="http://www.w3.org/2000/svg">

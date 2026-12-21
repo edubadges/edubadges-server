@@ -135,7 +135,7 @@ def callback(request):  # noqa: C901, PLR0911, PLR0912, PLR0915
     )
 
     if response.status_code != HTTPStatus.OK:
-        error = "Server error: Token endpoint error (http %s) try alternative login methods" % response.status_code  # noqa: UP031
+        error = f"Server error: Token endpoint error (http {response.status_code}) try alternative login methods"
         return render_authentication_error(request, SurfConextProvider.id, error=error)
 
     data = response.json()

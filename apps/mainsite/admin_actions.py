@@ -76,8 +76,8 @@ def delete_selected(modeladmin, request, queryset):
         request,
         modeladmin.delete_selected_confirmation_template
         or [
-            "admin/%s/%s/delete_selected_confirmation.html" % (app_label, opts.model_name),  # noqa: UP031
-            "admin/%s/delete_selected_confirmation.html" % app_label,  # noqa: UP031
+            f"admin/{app_label}/{opts.model_name}/delete_selected_confirmation.html",
+            f"admin/{app_label}/delete_selected_confirmation.html",
             "admin/delete_selected_confirmation.html",
         ],
         context,

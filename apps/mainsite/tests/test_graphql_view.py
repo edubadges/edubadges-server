@@ -11,6 +11,7 @@ class MainGrapheneTest(BadgrTestCase):
         student = self.setup_student(affiliated_institutions=[teacher1.institution])
         for x in range(8):  # noqa: B007
             self.setup_assertion(recipient=student, badgeclass=badgeclass, created_by=teacher1)
+
         query = f"""
             query foo {{
                 badgeClass(id: "{badgeclass.entity_id}") {{
@@ -36,6 +37,7 @@ class MainGrapheneTest(BadgrTestCase):
             edge["node"]["entityId"] for edge in response["data"]["badgeClass"]["assertionsPaginated"]["edges"]
         ]
         self.assertEqual(len(assertions_entity_ids_1), 2)
+
         query = f"""
             query foo {{
                 badgeClass(id: "{badgeclass.entity_id}") {{

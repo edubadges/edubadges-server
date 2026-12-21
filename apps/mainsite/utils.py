@@ -10,20 +10,20 @@ import math
 import os
 import pathlib
 import re
-import tempfile
 import urllib.parse
 import uuid
-import webbrowser
 
 from http import HTTPStatus
 from io import BytesIO
 from xml.etree.ElementTree import register_namespace
 
 import cairosvg
+import css_inline
 import defusedxml.ElementTree as defused_et  # noqa: N813, type: ignore[import-untyped]
 import requests
 
 from django.conf import settings
+from django.contrib.admin import display
 from django.contrib.staticfiles import finders
 from django.core import mail
 from django.core.exceptions import ValidationError
@@ -32,8 +32,9 @@ from django.core.files.uploadedfile import InMemoryUploadedFile
 from django.template.loader import render_to_string
 from django.urls import get_callable, reverse
 from django.utils.html import format_html
+from django.utils.http import urlsafe_base64_encode
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
-from premailer import transform
+from PIL.Image import DecompressionBombError
 from resizeimage.resizeimage import resize_contain
 
 slugify_function_path = getattr(settings, "AUTOSLUG_SLUGIFY_FUNCTION", "autoslug.utils.slugify")
@@ -67,13 +68,9 @@ class OriginSettingsObject:
 
 OriginSetting = OriginSettingsObject()
 
-"""
-Cache Utilities
-"""
-
 
 def filter_cache_key(key, key_prefix, version):
-    generated_key = ":".join([key_prefix, str(version), key])
+    generated_key = f"{key_prefix}:{version}:{key}"
     if len(generated_key) > 250:  # noqa: PLR2004
         encoded_string = generated_key.encode("utf-8")
         return hashlib.md5(encoded_string, usedforsecurity=False).hexdigest()
@@ -117,17 +114,7 @@ def generate_entity_uri():
     """
     Generate a unique url-safe identifier
     """
-    entity_uuid = uuid.uuid4()
-    b64_string = base64.urlsafe_b64encode(entity_uuid.bytes)
-    b64_trimmed = re.sub(b"=+$", b"", b64_string)
-    return b64_trimmed.decode()
-
-
-def first_node_match(graph, condition):
-    """return the first dict in a list of dicts that matches condition dict"""
-    for node in graph:
-        if all(item in list(node.items()) for item in list(condition.items())):
-            return node
+    return urlsafe_base64_encode(uuid.uuid4().bytes)
 
 
 def list_of(value):
@@ -136,15 +123,6 @@ def list_of(value):
     if isinstance(value, list):
         return value
     return [value]
-
-
-def open_mail_in_browser(html):
-    tmp = tempfile.NamedTemporaryFile(delete=False)  # noqa: SIM115
-    path = tmp.name + ".html"
-    f = open(path, "w")  # noqa: SIM115
-    f.write(html)
-    f.close()
-    webbrowser.open("file://" + path)
 
 
 class EmailMessageMaker:
@@ -410,10 +388,8 @@ class EmailMessageMaker:
 
 
 def send_mail(subject, message, recipient_list=None, html_message=None, bcc=None):
-    if settings.LOCAL_DEVELOPMENT_MODE:
-        open_mail_in_browser(html_message)
     if html_message:
-        html_with_inline_css = transform(html_message)
+        html_with_inline_css = css_inline.inline(html_message)
         msg = mail.EmailMessage(subject=subject, body=html_with_inline_css, from_email=None, to=recipient_list, bcc=bcc)
         msg.content_subtype = "html"
         msg.send()
@@ -429,6 +405,7 @@ def admin_list_linkify(field_name, label_param=None):
     label_param is the param you want to show in the list as label of the referenced object
     """
 
+    @display(description=field_name)
     def _linkify(obj):
         linked_obj = getattr(obj, field_name)
         if linked_obj is None:
@@ -441,7 +418,6 @@ def admin_list_linkify(field_name, label_param=None):
             linked_obj = getattr(linked_obj, label_param)
         return format_html('<a href="{}">{}</a>', link_url, linked_obj)
 
-    _linkify.short_description = field_name  # Sets column name
     return _linkify
 
 
@@ -450,11 +426,6 @@ def generate_image_url(image):
         if settings.MEDIA_URL.startswith("http"):
             return default_storage.url(image.name)
         return settings.HTTP_ORIGIN + default_storage.url(image.name)
-
-
-def _decompression_bomb_check(image, max_pixels=Image.MAX_IMAGE_PIXELS):
-    pixels = image.size[0] * image.size[1]
-    return pixels > max_pixels
 
 
 def add_watermark(uploaded_image, is_svg):
@@ -503,10 +474,11 @@ def resize_image(uploaded_image):
     try:
         f = open(uploaded_image.name, "rb")  # noqa: SIM115
         image = Image.open(f)
-        if _decompression_bomb_check(image):
-            raise ValidationError("Invalid image")
+    except DecompressionBombError:
+        raise ValidationError("Invalid image") from None
     except OSError:
         return uploaded_image
+
     if image.format == "PNG":
         max_square = getattr(settings, "IMAGE_FIELD_MAX_PX", 400)
         smaller_than_canvas = image.width < max_square and image.height < max_square
