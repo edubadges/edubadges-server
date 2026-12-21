@@ -228,7 +228,7 @@ class Query:
             return institution
 
     def resolve_public_institutions(self, info, **kwargs):
-        return Institution.objects.filter(public_institution=True).all()
+        return Institution.objects.filter(public_institution=True)
 
     def resolve_public_faculty(self, info, **kwargs):
         id = kwargs.get("id")  # noqa: A001

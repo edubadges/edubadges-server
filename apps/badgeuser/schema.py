@@ -141,4 +141,4 @@ class Query:
 
     @resolver_blocker_for_super_user
     def resolve_all_users(self, info, **kwargs):
-        return BadgeUser.objects.filter(is_teacher=True, institution__isnull=False).all()
+        return BadgeUser.objects.filter(is_teacher=True, institution__isnull=False)
