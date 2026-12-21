@@ -26,7 +26,7 @@ from mainsite.serializers import (
     OriginalJsonSerializerMixin,
     StripTagsCharField,
 )
-from mainsite.utils import OriginSetting, add_watermark, resize_image, scrub_svg_image, verify_svg
+from mainsite.utils import OriginSetting, add_watermark, resize_image
 from mainsite.validators import BadgeExtensionValidator
 from rest_framework import serializers
 from rest_framework.exceptions import ErrorDetail, ValidationError
@@ -104,11 +104,8 @@ class IssuerSerializer(
         image.name = "issuer_logo_" + str(uuid.uuid4()) + img_ext
         image = resize_image(image)
         app = BadgrApp.objects.get_current(self.context.get("request", None))
-        is_svg = verify_svg(image)
-        if is_svg:
-            image = scrub_svg_image(image)
         if app.is_demo_environment:
-            image = add_watermark(image, is_svg)
+            image = add_watermark(image)
         return image
 
     def validate_image_english(self, image_english):
@@ -323,11 +320,8 @@ class BadgeClassSerializer(
             image.name = "issuer_badgeclass_" + str(uuid.uuid4()) + img_ext
             image = resize_image(image)
             app = BadgrApp.objects.get_current(self.context.get("request", None))
-            is_svg = verify_svg(image)
-            if is_svg:
-                image = scrub_svg_image(image)
             if app.is_demo_environment:
-                image = add_watermark(image, is_svg)
+                image = add_watermark(image)
         return image
 
     def validate_criteria_text(self, criteria_text):
