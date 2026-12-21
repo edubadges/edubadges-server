@@ -18,6 +18,7 @@ from io import BytesIO
 from xml.etree.ElementTree import register_namespace
 
 import cairosvg
+import css_inline
 import defusedxml.ElementTree as defused_et  # noqa: N813, type: ignore[import-untyped]
 import requests
 
@@ -34,7 +35,6 @@ from django.utils.html import format_html
 from django.utils.http import urlsafe_base64_encode
 from PIL import Image, ImageDraw, ImageEnhance, ImageFont
 from PIL.Image import DecompressionBombError
-from premailer import transform
 from resizeimage.resizeimage import resize_contain
 
 slugify_function_path = getattr(settings, "AUTOSLUG_SLUGIFY_FUNCTION", "autoslug.utils.slugify")
@@ -389,7 +389,7 @@ class EmailMessageMaker:
 
 def send_mail(subject, message, recipient_list=None, html_message=None, bcc=None):
     if html_message:
-        html_with_inline_css = transform(html_message)
+        html_with_inline_css = css_inline.inline(html_message)
         msg = mail.EmailMessage(subject=subject, body=html_with_inline_css, from_email=None, to=recipient_list, bcc=bcc)
         msg.content_subtype = "html"
         msg.send()
