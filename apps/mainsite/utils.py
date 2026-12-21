@@ -387,10 +387,13 @@ class EmailMessageMaker:
         return render_to_string(template, email_vars)
 
 
-def send_mail(subject, message, recipient_list=None, html_message=None, bcc=None):
-    if html_message:
+def send_mail(subject, message, recipient_list=None, html_message=None):
+    if recipient_list is None:
+        recipient_list = []
+
+    if html_message and not message:
         html_with_inline_css = css_inline.inline(html_message)
-        msg = mail.EmailMessage(subject=subject, body=html_with_inline_css, from_email=None, to=recipient_list, bcc=bcc)
+        msg = mail.EmailMessage(subject=subject, body=html_with_inline_css, from_email=None, to=recipient_list)
         msg.content_subtype = "html"
         msg.send()
     else:
