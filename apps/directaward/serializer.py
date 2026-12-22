@@ -2,6 +2,7 @@ import datetime
 import re
 import threading
 
+from django.conf import settings
 from django.core.exceptions import BadRequest, ValidationError
 from django.db import transaction
 from django.utils import timezone
@@ -11,7 +12,6 @@ from rest_framework import serializers
 from directaward.models import DirectAward, DirectAwardAuditTrail, DirectAwardBundle
 from directaward.signals import audit_trail_signal
 from issuer.serializers import BadgeClassSlugRelatedField
-from mainsite import settings
 from mainsite.exceptions import BadgrValidationError
 
 

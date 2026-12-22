@@ -1,5 +1,6 @@
 import datetime
 
+from django.conf import settings
 from django.core.exceptions import BadRequest
 from drf_spectacular.utils import OpenApiExample, OpenApiParameter, OpenApiResponse, extend_schema, inline_serializer
 from rest_framework import serializers, status
@@ -13,7 +14,6 @@ from directaward.permissions import IsDirectAwardOwner
 from directaward.serializer import DirectAwardAuditTrailSerializer, DirectAwardBundleSerializer
 from directaward.signals import audit_trail_signal
 from entity.api import BaseEntityDetailView, BaseEntityListView, VersionedObjectMixin
-from mainsite import settings
 from mainsite.exceptions import (
     BadgrValidationError,
     BadgrValidationFieldError,

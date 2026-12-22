@@ -5,11 +5,10 @@ import traceback
 from json.decoder import JSONDecodeError
 
 from django import http
+from django.conf import settings
 from django.http.response import JsonResponse
 from django.utils.deprecation import MiddlewareMixin
 from rest_framework.exceptions import APIException
-
-from mainsite import settings
 
 logger = logging.getLogger("Badgr.Debug")
 

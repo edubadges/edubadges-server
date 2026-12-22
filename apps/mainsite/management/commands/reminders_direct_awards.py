@@ -2,11 +2,10 @@ import logging
 
 from datetime import timedelta
 
+from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import IntegrityError, connections
 from django.utils import timezone
-
-from mainsite import settings
 
 
 def _remove_cached_direct_awards(direct_award):
