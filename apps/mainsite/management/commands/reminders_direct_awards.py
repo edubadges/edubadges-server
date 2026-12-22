@@ -44,7 +44,7 @@ class Command(BaseCommand):
             )
             direct_awards = DirectAward.objects.filter(
                 expiration_date__lt=reminder_cutoff, reminders=index, status=unaccepted
-            ).all()
+            )
             # When run as standalone job the logger messages are not outputted
             self.stdout.write(
                 f"Sending {len(direct_awards)} reminder emails for reminder: {index}, threshold: {days}\n"
@@ -69,7 +69,7 @@ class Command(BaseCommand):
 
             index += 1  # noqa: SIM113
 
-        direct_awards = DirectAward.objects.filter(expiration_date__lt=now, status=unaccepted).all()
+        direct_awards = DirectAward.objects.filter(expiration_date__lt=now, status=unaccepted)
 
         self.stdout.write(f"Deleting {len(direct_awards)} expired direct_awards")
         logger.info(f"Deleting {len(direct_awards)} expired direct_awards")  # noqa: G004

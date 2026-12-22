@@ -11,7 +11,7 @@ class BadgrSocialAccountAdmin(SocialAccountAdmin):
         return obj.uid
 
     def eppn(self, obj):
-        student_affiliations = StudentAffiliation.objects.filter(user=obj.user).all()
+        student_affiliations = StudentAffiliation.objects.filter(user=obj.user)
         return ", ".join([s.eppn for s in student_affiliations]) if student_affiliations else None
 
     _eduid.short_description = "EduID"

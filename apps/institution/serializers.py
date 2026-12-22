@@ -89,10 +89,8 @@ class InstitutionSerializer(InternalValueErrorOverrideMixin, serializers.Seriali
                     from issuer.models import BadgeClass  # noqa: PLC0415
 
                     # Now remove all the cached tags on badgeClasses
-                    badge_classes = (
-                        BadgeClass.objects.filter(tags__name=tag_db.name)
-                        .filter(issuer__faculty__institution=instance)
-                        .all()
+                    badge_classes = BadgeClass.objects.filter(tags__name=tag_db.name).filter(
+                        issuer__faculty__institution=instance
                     )
                     for bc in badge_classes:
                         bc.remove_cached_data(["cached_tags"])

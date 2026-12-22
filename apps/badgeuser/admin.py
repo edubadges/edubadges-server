@@ -88,7 +88,7 @@ class BadgeUserAdmin(UserAdmin):
     autocomplete_fields = ("faculty",)
 
     def eppn(self, obj):
-        student_affiliations = StudentAffiliation.objects.filter(user=obj).all()
+        student_affiliations = StudentAffiliation.objects.filter(user=obj)
         return ", ".join([s.eppn for s in student_affiliations]) if student_affiliations else None
 
 

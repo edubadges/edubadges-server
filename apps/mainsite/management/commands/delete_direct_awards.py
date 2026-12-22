@@ -25,7 +25,7 @@ class Command(BaseCommand):
         logger.info("Running delete_direct_awards")
 
         now = datetime.datetime.now(datetime.UTC)
-        direct_awards = DirectAward.objects.filter(delete_at__lt=now, status="Deleted").all()
+        direct_awards = DirectAward.objects.filter(delete_at__lt=now, status="Deleted")
 
         for direct_award in direct_awards:
             _remove_cached_direct_awards(direct_award)

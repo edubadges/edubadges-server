@@ -103,11 +103,9 @@ class InstitutionsTagUsage(APIView):
 
         from issuer.models import BadgeClass  # noqa: PLC0415
 
-        badge_classes = (
-            BadgeClass.objects.filter(tags__name=tag_name)
-            .filter(archived=False)
-            .filter(issuer__faculty__institution=request.user.institution)
-            .all()
-        )
-        data = [{"name": bc.name} for bc in badge_classes]
-        return Response(data, status=HTTP_200_OK)
+        badge_classes = BadgeClass.objects.filter(
+            tags__name=tag_name,
+            archived=False,
+            issuer__faculty__institution=request.user.institution,
+        ).values("name")
+        return Response(badge_classes, status=HTTP_200_OK)

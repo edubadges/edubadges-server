@@ -15,7 +15,7 @@ from rest_framework.views import APIView
 
 
 def send_notifications(endorsement: Endorsement, current_user):
-    user_notifications = BadgeClassUserNotification.objects.filter(badgeclass=endorsement.endorser).all()
+    user_notifications = BadgeClassUserNotification.objects.filter(badgeclass=endorsement.endorser)
     for user_notification in user_notifications:
         perms = endorsement.endorser.get_permissions(user_notification.user)
         if perms["may_award"]:

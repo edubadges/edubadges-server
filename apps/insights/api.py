@@ -298,23 +298,19 @@ class InstitutionAdminsView(APIView):
     permission_classes = (IsSuperUser,)
 
     def get(self, request, **kwargs):
-        query_set = (
-            InstitutionStaff.objects.values(
-                "institution__name_english",
-                "institution__name_dutch",
-                "user__first_name",
-                "user__last_name",
-                "user__email",
-            )
-            .filter(
-                may_create=True,
-                may_update=True,
-                may_delete=True,
-                may_award=True,
-                may_sign=True,
-                may_administrate_users=True,
-            )
-            .all()
+        query_set = InstitutionStaff.objects.values(
+            "institution__name_english",
+            "institution__name_dutch",
+            "user__first_name",
+            "user__last_name",
+            "user__email",
+        ).filter(
+            may_create=True,
+            may_update=True,
+            may_delete=True,
+            may_award=True,
+            may_sign=True,
+            may_administrate_users=True,
         )
         institution_admins = list(query_set)
         return Response(institution_admins, status=status.HTTP_200_OK)
@@ -352,7 +348,6 @@ class InstitutionMicroCredentials(APIView):
             .annotate(count=Count("id"))
             .filter(badgeclass__badge_class_type="micro_credential")
             .order_by("count")
-            .all()
         )
         institution_badges = list(query_set)
         return Response(institution_badges, status=status.HTTP_200_OK)
