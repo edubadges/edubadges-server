@@ -1,4 +1,4 @@
-from django.apps import AppConfig  # noqa: EXE002
+from django.apps import AppConfig
 
 
 class LtiEduConfig(AppConfig):

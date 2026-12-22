@@ -1,4 +1,4 @@
-import random  # noqa: EXE002
+import random
 
 from django.db import models
 from django.utils import timezone
