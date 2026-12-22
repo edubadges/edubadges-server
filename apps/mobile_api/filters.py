@@ -6,6 +6,7 @@ INSTITUTION_TYPE_FILTER_CHOICES = [
     ("MBO", "MBO"),
     ("HBO", "HBO"),
     ("WO", "WO"),
+    ("OTHER", "OTHER"),
 ]
 
 
