@@ -1,4 +1,4 @@
-from django.conf import settings
+from django.conf import settings  # noqa: N999
 
 from badgeuser.models import BadgeUser
 from issuer.models import BadgeClass, BadgeInstance
