@@ -1,5 +1,6 @@
-from badgeuser.models import CachedEmailAddress
 from django.conf import settings
+
+from badgeuser.models import CachedEmailAddress
 from mainsite.celery import app
 
 email_task_queue_name = getattr(settings, "BACKGROUND_TASK_QUEUE_NAME", "default")

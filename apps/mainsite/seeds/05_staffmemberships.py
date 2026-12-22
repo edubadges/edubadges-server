@@ -1,5 +1,6 @@
 from allauth.account.models import EmailAddress  # noqa: N999
 from allauth.socialaccount.models import SocialAccount
+
 from badgeuser.models import BadgeUser, TermsAgreement
 from institution.models import Faculty, FacultyStaff, Institution
 from issuer.models import BadgeClass, BadgeClassStaff, Issuer, IssuerStaff

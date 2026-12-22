@@ -1,9 +1,10 @@
 import json  # noqa: N999
 
 from allauth.socialaccount.models import SocialApp
-from badgeuser.models import BadgeUser, Terms, TermsUrl
 from django.conf import settings
 from django.contrib.sites.models import Site
+
+from badgeuser.models import BadgeUser, Terms, TermsUrl
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, BadgeClassExtension, Issuer
 from mainsite.models import BadgrApp

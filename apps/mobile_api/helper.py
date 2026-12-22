@@ -1,5 +1,6 @@
-from badgrsocialauth.providers.eduid.provider import EduIDProvider
 from rest_framework.exceptions import AuthenticationFailed
+
+from badgrsocialauth.providers.eduid.provider import EduIDProvider
 
 
 def sync_user_with_eduid(user, eduid_data, logger):  # noqa: ARG001

@@ -1,8 +1,9 @@
 from django.contrib.contenttypes.models import ContentType
+from rest_framework import serializers
+
 from institution.models import Institution
 from mainsite.exceptions import BadgrValidationError
 from mainsite.serializers import BadgrBaseModelSerializer, BaseSlugRelatedField, StripTagsCharField
-from rest_framework import serializers
 
 from .models import BadgeUser, CachedEmailAddress, Terms, UserProvisionment
 

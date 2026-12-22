@@ -2,8 +2,9 @@ import logging
 
 import django.dispatch
 
-from directaward.models import DirectAward
 from django.dispatch import receiver
+
+from directaward.models import DirectAward
 from issuer.models import BadgeClass
 
 from .models import DirectAwardAuditTrail

@@ -2,6 +2,7 @@ from django.contrib.admin import ModelAdmin, TabularInline
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django_object_actions import DjangoObjectActions
+
 from mainsite.admin import badgr_admin
 from mainsite.utils import admin_list_linkify
 

@@ -2,11 +2,12 @@ from urllib.parse import urljoin
 
 import requests
 
+from django.conf import settings
+from django.db import models
+
 from backpack.sharing import SharingManager
 from basic_models.models import CreatedUpdatedAt
 from cachemodel.models import CacheModel
-from django.conf import settings
-from django.db import models
 from entity.models import BaseVersionedEntity
 from mainsite.exceptions import BadgrValidationFieldError
 from mainsite.models import BaseAuditedModel

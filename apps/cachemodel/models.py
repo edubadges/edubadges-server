@@ -12,12 +12,13 @@
 #  See the License for the specific language governing permissions and
 #  limitations under the License.
 
+from django.core.cache import cache
+from django.db import models
+
 from cachemodel import CACHE_FOREVER_TIMEOUT
 from cachemodel.decorators import find_fields_decorated_with
 from cachemodel.managers import CachedTableManager, CacheModelManager
 from cachemodel.utils import generate_cache_key
-from django.core.cache import cache
-from django.db import models
 
 
 class CacheModel(models.Model):

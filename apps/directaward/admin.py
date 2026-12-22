@@ -1,5 +1,6 @@
 # mypy: ignore-errors
 from django.contrib import admin
+
 from mainsite.admin import badgr_admin
 from mainsite.utils import admin_list_linkify
 

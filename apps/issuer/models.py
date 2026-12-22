@@ -10,24 +10,25 @@ from urllib.parse import urljoin
 import requests
 
 from auditlog.registry import auditlog
-from cachemodel.decorators import cached_method
-from cachemodel.managers import CacheModelManager
-from cachemodel.models import CacheModel
-from directaward.models import DirectAward, DirectAwardBundle
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models, transaction
 from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
+from jsonfield import JSONField
+from rest_framework import serializers
+
+from cachemodel.decorators import cached_method
+from cachemodel.managers import CacheModelManager
+from cachemodel.models import CacheModel
+from directaward.models import DirectAward, DirectAwardBundle
 from entity.models import BaseVersionedEntity, EntityUserProvisionmentMixin
 from issuer.managers import BadgeClassManager, BadgeInstanceEvidenceManager, BadgeInstanceManager, IssuerManager
-from jsonfield import JSONField
 from mainsite.exceptions import BadgrValidationError, BadgrValidationFieldError, BadgrValidationMultipleFieldError
 from mainsite.mixins import DefaultLanguageMixin, ImageUrlGetterMixin
 from mainsite.models import ArchiveMixin, BadgrApp, BaseAuditedModel
 from mainsite.utils import EmailMessageMaker, OriginSetting, generate_entity_uri, send_mail
-from rest_framework import serializers
 from signing import tsob
 from signing.models import AssertionTimeStamp, PublicKey, PublicKeyIssuer
 from staff.mixins import PermissionedModelMixin

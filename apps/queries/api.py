@@ -1,4 +1,3 @@
-from directaward.models import DirectAward
 from django.db import connection
 from drf_spectacular.utils import (
     OpenApiExample,
@@ -7,10 +6,12 @@ from drf_spectacular.utils import (
     OpenApiTypes,
     extend_schema,
 )
-from mainsite.permissions import AuthenticatedWithVerifiedEmail, TeachPermission
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from directaward.models import DirectAward
+from mainsite.permissions import AuthenticatedWithVerifiedEmail, TeachPermission
 
 permissions_query = """
 (

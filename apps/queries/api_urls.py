@@ -1,4 +1,5 @@
 from django.urls import re_path
+
 from queries.api import (
     BadgeClasses,
     CatalogBadgeClasses,

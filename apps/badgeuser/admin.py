@@ -4,6 +4,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.forms import ModelForm
 from django.urls import reverse
 from django.utils.html import format_html
+
 from mainsite.admin import badgr_admin
 from mainsite.utils import admin_list_linkify
 from staff.models import PermissionedRelationshipBase

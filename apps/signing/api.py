@@ -1,11 +1,12 @@
-from badgeuser.models import CachedEmailAddress
-from entity.api import BaseEntityDetailView, BaseEntityListView
-from issuer.models import Issuer, IssuerStaff
-from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from rest_framework import permissions, serializers, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from badgeuser.models import CachedEmailAddress
+from entity.api import BaseEntityDetailView, BaseEntityListView
+from issuer.models import Issuer, IssuerStaff
+from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from signing.models import PublicKeyIssuer, SymmetricKey
 from signing.permissions import MaySignAssertions, OwnsSymmetricKey
 from signing.serializers import SymmetricKeySerializer

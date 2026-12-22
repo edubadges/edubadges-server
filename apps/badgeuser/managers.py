@@ -1,6 +1,7 @@
 from allauth.account.managers import EmailAddressManager
-from cachemodel.managers import CacheModelManager
 from django.contrib.auth.models import UserManager
+
+from cachemodel.managers import CacheModelManager
 from mainsite.models import BadgrApp
 
 

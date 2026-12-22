@@ -1,7 +1,8 @@
 from http import HTTPStatus
 
-from badgeuser.models import UserProvisionment
 from django.contrib.contenttypes.models import ContentType
+
+from badgeuser.models import UserProvisionment
 from mainsite.exceptions import BadgrValidationError
 from mainsite.tests import BadgrTestCase
 

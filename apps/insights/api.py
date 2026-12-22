@@ -2,20 +2,21 @@ import datetime
 
 from itertools import groupby
 
-from badgeuser.models import BadgeUser, StudentAffiliation
-from badgrsocialauth.permissions import IsSuperUser
-from directaward.models import DirectAward, DirectAwardBundle
 from django.conf import settings
 from django.db import connection
 from django.db.models import Count, Q
 from django.db.models.functions import ExtractMonth, ExtractYear
+from rest_framework import status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from badgeuser.models import BadgeUser, StudentAffiliation
+from badgrsocialauth.permissions import IsSuperUser
+from directaward.models import DirectAward, DirectAwardBundle
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, BadgeInstance, Issuer
 from lti_edu.models import StudentsEnrolled
 from mainsite.permissions import TeachPermission
-from rest_framework import status
-from rest_framework.response import Response
-from rest_framework.views import APIView
 from staff.models import InstitutionStaff
 
 

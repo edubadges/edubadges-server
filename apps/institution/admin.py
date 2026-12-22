@@ -1,7 +1,8 @@
-from badgeuser.admin import TermsInline
-from badgeuser.models import BadgeUser
 from django.contrib import admin
 from django.forms import ModelForm
+
+from badgeuser.admin import TermsInline
+from badgeuser.models import BadgeUser
 from mainsite.admin import badgr_admin
 from mainsite.utils import admin_list_linkify
 

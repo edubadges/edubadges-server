@@ -1,3 +1,6 @@
+from django.urls import path
+from django.views.decorators.csrf import csrf_exempt
+
 from directaward.api import (
     DirectAwardAccept,
     DirectAwardAuditTrailListView,
@@ -5,8 +8,6 @@ from directaward.api import (
     DirectAwardBundleView,
     DirectAwardDelete,
 )
-from django.urls import path
-from django.views.decorators.csrf import csrf_exempt
 
 urlpatterns = [
     path("create", csrf_exempt(DirectAwardBundleList.as_view()), name="direct_award_bundle_list"),

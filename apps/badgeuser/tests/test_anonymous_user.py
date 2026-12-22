@@ -6,6 +6,7 @@ GraphQL resolvers. Previously `currentUser` raised
 """
 
 from django.contrib.auth.models import AnonymousUser
+
 from lti_edu.models import StudentsEnrolled
 from mainsite.tests import BadgrTestCase
 

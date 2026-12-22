@@ -1,8 +1,9 @@
 from allauth.account.adapter import DefaultAccountAdapter
+from django.conf import settings
+
 from badgeuser.authcode import authcode_for_accesstoken
 from badgeuser.models import BadgrAccessToken
 from badgrsocialauth.utils import get_session_badgr_app, set_url_query_params
-from django.conf import settings
 from mainsite.models import EmailBlacklist
 
 

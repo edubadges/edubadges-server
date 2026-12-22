@@ -3,6 +3,7 @@ import json
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
+
 from entity.models import BaseVersionedEntity
 from mainsite.utils import OriginSetting
 from signing import timestamping, utils

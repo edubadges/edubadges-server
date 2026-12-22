@@ -6,6 +6,7 @@ from django.core import mail
 from django.core.management import call_command
 from django.core.management.base import OutputWrapper
 from django.utils import timezone
+
 from mainsite.tests import BadgrTestCase
 
 
@@ -17,7 +18,7 @@ class TestDirectAwardsReminderHandler(BadgrTestCase):
         self.handler.stdout.write = Mock()
 
         # Mock the actual handle method
-        from apps.mainsite.management.commands.reminders_direct_awards import Command  # noqa: PLC0415
+        from mainsite.management.commands.reminders_direct_awards import Command  # noqa: PLC0415
 
         self.command_instance = Command()
         captured_output = StringIO()

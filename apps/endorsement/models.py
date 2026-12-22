@@ -1,5 +1,6 @@
-from cachemodel.models import CacheModel
 from django.db import models
+
+from cachemodel.models import CacheModel
 from entity.models import BaseVersionedEntity
 from issuer.models import BadgeClass
 from mainsite.exceptions import BadgrValidationFieldError

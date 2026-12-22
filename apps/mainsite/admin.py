@@ -1,9 +1,6 @@
 from http import HTTPStatus
 
-import badgrlog
-
 from allauth.socialaccount.models import SocialAccount, SocialToken
-from badgeuser.models import CachedEmailAddress, ProxyEmailConfirmation
 from django.contrib import admin
 from django.contrib.admin import ModelAdmin, StackedInline
 from django.utils import timezone
@@ -12,6 +9,16 @@ from django.utils.translation import gettext_lazy
 from django_otp.admin import OTPAdminSite
 from django_otp.plugins.otp_totp.admin import TOTPDeviceAdmin
 from django_otp.plugins.otp_totp.models import TOTPDevice
+from oauth2_provider.models import (
+    get_access_token_model,
+    get_application_model,
+    get_grant_model,
+    get_refresh_token_model,
+)
+
+import badgrlog
+
+from badgeuser.models import CachedEmailAddress, ProxyEmailConfirmation
 from mainsite.models import (
     AccessTokenProxy,
     ApplicationInfo,
@@ -19,12 +26,6 @@ from mainsite.models import (
     EmailBlacklist,
     LegacyTokenProxy,
     SystemNotification,
-)
-from oauth2_provider.models import (
-    get_access_token_model,
-    get_application_model,
-    get_grant_model,
-    get_refresh_token_model,
 )
 
 badgrlogger = badgrlog.BadgrLogger()
@@ -103,11 +104,12 @@ badgr_admin.register(LegacyTokenProxy, LegacyTokenAdmin)
 
 from allauth.account.admin import EmailAddressAdmin, EmailConfirmationAdmin
 from allauth.socialaccount.admin import SocialApp, SocialAppAdmin, SocialTokenAdmin
-from badgrsocialauth.admin import BadgrSocialAccountAdmin
 from django.contrib.auth.admin import GroupAdmin
 from django.contrib.auth.models import Group
 from django.contrib.sites.admin import SiteAdmin
 from django.contrib.sites.models import Site
+
+from badgrsocialauth.admin import BadgrSocialAccountAdmin
 
 badgr_admin.register(SocialApp, SocialAppAdmin)
 badgr_admin.register(SocialToken, SocialTokenAdmin)

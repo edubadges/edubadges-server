@@ -7,6 +7,16 @@ from allauth.account.utils import perform_login
 from allauth.socialaccount import app_settings
 from allauth.socialaccount.models import SocialLogin
 from allauth.socialaccount.providers.base import AuthProcess
+from django.contrib.auth import logout
+from django.core.exceptions import ValidationError
+from django.http import HttpResponseBadRequest, HttpResponseForbidden
+from django.urls import NoReverseMatch, reverse
+from django.views.generic import RedirectView
+from rest_framework import status
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
 from badgeuser.models import BadgeUser
 from badgrsocialauth.permissions import IsSuperUser
 from badgrsocialauth.utils import (
@@ -16,16 +26,7 @@ from badgrsocialauth.utils import (
     set_session_badgr_app,
     set_url_query_params,
 )
-from django.contrib.auth import logout
-from django.core.exceptions import ValidationError
-from django.http import HttpResponseBadRequest, HttpResponseForbidden
-from django.urls import NoReverseMatch, reverse
-from django.views.generic import RedirectView
 from mainsite.models import BadgrApp
-from rest_framework import status
-from rest_framework.exceptions import AuthenticationFailed
-from rest_framework.response import Response
-from rest_framework.views import APIView
 
 
 class BadgrSocialLogin(RedirectView):

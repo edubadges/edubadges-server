@@ -5,11 +5,12 @@ from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from pylti1p3.registration import Registration
+
 from entity.models import BaseVersionedEntity
 from institution.models import Institution
 from issuer.models import BadgeClass
 from mainsite.models import BaseAuditedModel
-from pylti1p3.registration import Registration
 
 
 class LtiToolKey(models.Model):

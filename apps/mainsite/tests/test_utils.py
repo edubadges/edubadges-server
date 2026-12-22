@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 from django.conf import settings
 from django.test import RequestFactory, override_settings
 from django.utils.html import escape
+
 from mainsite.tests.base import BadgrTestCase
 from mainsite.utils import (
     EmailMessageMaker,

@@ -29,6 +29,7 @@ exclude = [
     "venv",
     "migrations",
 ]
+src = ["apps"]
 
 [lint]
 select = ["ALL"]  # https://docs.astral.sh/ruff/rules/

@@ -1,11 +1,12 @@
-from entity.api import BaseArchiveView, BaseEntityDetailView, BaseEntityListView, VersionedObjectMixin
-from institution.models import Faculty, Institution
-from institution.serializers import FacultySerializer, InstitutionSerializer
-from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from rest_framework import permissions
 from rest_framework.response import Response
 from rest_framework.status import HTTP_200_OK, HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND
 from rest_framework.views import APIView
+
+from entity.api import BaseArchiveView, BaseEntityDetailView, BaseEntityListView, VersionedObjectMixin
+from institution.models import Faculty, Institution
+from institution.serializers import FacultySerializer, InstitutionSerializer
+from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from staff.permissions import HasObjectPermission
 
 

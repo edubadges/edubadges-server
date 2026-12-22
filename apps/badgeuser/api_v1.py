@@ -1,13 +1,14 @@
 import datetime
 
-from badgeuser.models import CachedEmailAddress
-from badgeuser.serializers import EmailSerializer
 from django.conf import settings
-from mainsite.exceptions import BadgrApiException400
-from mainsite.utils import EmailMessageMaker, send_mail
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from badgeuser.models import CachedEmailAddress
+from badgeuser.serializers import EmailSerializer
+from mainsite.exceptions import BadgrApiException400
+from mainsite.utils import EmailMessageMaker, send_mail
 
 RATE_LIMIT_DELTA = datetime.timedelta(minutes=5)
 

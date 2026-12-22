@@ -1,5 +1,9 @@
 import threading
 
+from rest_framework import status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
 from endorsement.models import Endorsement
 from endorsement.serializer import EndorsementSerializer
 from entity.api import BaseEntityDetailView, BaseEntityListView, VersionedObjectMixin
@@ -9,9 +13,6 @@ from mainsite.utils import EmailMessageMaker, send_mail
 
 # Send notifications to all users who have indicated they want to get notified
 from notifications.models import BadgeClassUserNotification
-from rest_framework import status
-from rest_framework.response import Response
-from rest_framework.views import APIView
 
 
 def send_notifications(endorsement: Endorsement, current_user):

@@ -3,6 +3,7 @@ import uuid
 
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
+
 from badgeuser.models import BadgeUser, StudentAffiliation, TermsAgreement
 from institution.models import Institution
 from mainsite.seeds.constants import (

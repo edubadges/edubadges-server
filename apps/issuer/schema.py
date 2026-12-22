@@ -2,11 +2,12 @@ from datetime import datetime
 
 import graphene
 
-from directaward.schema import DirectAwardBundleType, DirectAwardType
 from django.conf import settings
-from endorsement.schema import EndorsementType
 from graphene.relay import ConnectionField
 from graphene_django.types import Connection, DjangoObjectType
+
+from directaward.schema import DirectAwardBundleType, DirectAwardType
+from endorsement.schema import EndorsementType
 from lti_edu.schema import StudentsEnrolledType
 from mainsite.graphql_utils import (
     ContentTypeIdResolverMixin,

@@ -1,7 +1,8 @@
+from rest_framework import serializers
+
 from endorsement.models import Endorsement
 from issuer.serializers import BadgeClassSlugRelatedField
 from mainsite.exceptions import BadgrValidationError
-from rest_framework import serializers
 
 
 class EndorsementSerializer(serializers.Serializer):

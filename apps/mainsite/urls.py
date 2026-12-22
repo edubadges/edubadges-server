@@ -8,6 +8,7 @@ from drf_spectacular.views import (
     SpectacularSwaggerView,
 )
 from graphene_django.debug.middleware import DjangoDebugMiddleware
+
 from mainsite.admin import badgr_admin
 from mainsite.graphql_view import DisableIntrospectionMiddleware, ExtendedGraphQLView
 from mainsite.views import serve_protected_document
@@ -16,6 +17,7 @@ badgr_admin.autodiscover()
 # make sure that any view/model/form imports occur AFTER admin.autodiscover
 
 from django.views.generic.base import RedirectView, TemplateView
+
 from mainsite.views import SitewideActionFormView, email_unsubscribe, error404, error500
 
 urlpatterns = [

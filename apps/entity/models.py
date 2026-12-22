@@ -1,9 +1,10 @@
-from cachemodel.decorators import cached_method
-from cachemodel.models import CacheModel
-from cachemodel.utils import generate_cache_key
 from django.contrib.contenttypes.models import ContentType
 from django.core.cache import cache
 from django.db import models
+
+from cachemodel.decorators import cached_method
+from cachemodel.models import CacheModel
+from cachemodel.utils import generate_cache_key
 from mainsite.utils import generate_entity_uri
 
 

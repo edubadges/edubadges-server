@@ -12,6 +12,7 @@ from django.utils.decorators import method_decorator
 from django.views.decorators.clickjacking import xframe_options_exempt
 from django.views.generic import FormView
 from django.views.static import serve
+
 from issuer.models import BadgeInstance
 from mainsite.admin_actions import clear_cache, send_application_report
 from mainsite.models import EmailBlacklist

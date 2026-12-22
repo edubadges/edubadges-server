@@ -1,9 +1,10 @@
-from issuer.models import BadgeClass
-from mainsite.permissions import TeachPermission
-from notifications.models import BadgeClassUserNotification
 from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from issuer.models import BadgeClass
+from mainsite.permissions import TeachPermission
+from notifications.models import BadgeClassUserNotification
 
 
 class NotificationsView(APIView):

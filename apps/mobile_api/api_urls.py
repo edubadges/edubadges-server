@@ -1,6 +1,8 @@
+from django.urls import include, path
+from rest_framework import routers
+
 from backpack.api import BackpackAssertionDetail
 from directaward.api import DirectAwardAccept
-from django.urls import include, path
 from lti_edu.api import StudentsEnrolledList
 from mobile_api.api import (
     AcceptGeneralTerms,
@@ -19,7 +21,6 @@ from mobile_api.api import (
     UnclaimedDirectAwards,
     UserProfileView,
 )
-from rest_framework import routers
 
 router = routers.DefaultRouter(trailing_slash=False)
 

@@ -1,15 +1,16 @@
 from collections import OrderedDict
 from itertools import chain
 
-from badgeuser.models import BadgeUser
 from django.db import IntegrityError
+from rest_framework import serializers
+from rest_framework.exceptions import ErrorDetail
+from rest_framework.serializers import PrimaryKeyRelatedField
+
+from badgeuser.models import BadgeUser
 from mainsite.drf_fields import ValidImageField
 from mainsite.exceptions import BadgrValidationError
 from mainsite.mixins import InternalValueErrorOverrideMixin
 from mainsite.serializers import BaseSlugRelatedField, StripTagsCharField
-from rest_framework import serializers
-from rest_framework.exceptions import ErrorDetail
-from rest_framework.serializers import PrimaryKeyRelatedField
 
 from .models import BadgeClassTag, Faculty, Institution
 

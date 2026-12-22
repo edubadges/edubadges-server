@@ -1,5 +1,6 @@
-from badgeuser.models import BadgeUser
 from rest_framework.permissions import BasePermission
+
+from badgeuser.models import BadgeUser
 
 
 class BadgeUserIsAuthenticatedUser(BasePermission):

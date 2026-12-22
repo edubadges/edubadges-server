@@ -1,5 +1,3 @@
-from backpack.models import BackpackBadgeShare
-from backpack.serializers_v1 import LocalBadgeInstanceUploadSerializerV1
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiExample,
@@ -8,16 +6,19 @@ from drf_spectacular.utils import (
     extend_schema,
     inline_serializer,
 )
+from rest_framework import permissions, serializers
+from rest_framework.response import Response
+from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_302_FOUND, HTTP_404_NOT_FOUND
+from rest_framework.views import APIView
+
+from backpack.models import BackpackBadgeShare
+from backpack.serializers_v1 import LocalBadgeInstanceUploadSerializerV1
 from entity.api import BaseEntityDetailView
 from issuer.models import BadgeClass, BadgeInstance, Issuer
 from issuer.permissions import BadgrOAuthTokenHasScope, RecipientIdentifiersMatch
 from mainsite.exceptions import BadgrApiException400
 from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from public.public_api import ImagePropertyDetailView
-from rest_framework import permissions, serializers
-from rest_framework.response import Response
-from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_302_FOUND, HTTP_404_NOT_FOUND
-from rest_framework.views import APIView
 
 permission_denied_response = OpenApiResponse(
     response=inline_serializer(

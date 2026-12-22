@@ -1,5 +1,6 @@
 from django.db import transaction
 from django.db.models import ProtectedError
+
 from staff.models import PermissionedRelationshipBase
 
 

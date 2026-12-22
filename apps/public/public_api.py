@@ -4,7 +4,6 @@ import re
 
 from urllib.parse import urljoin
 
-import badgrlog
 import cairosvg
 import requests
 
@@ -16,6 +15,14 @@ from django.urls import NoReverseMatch, Resolver404, resolve, reverse
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
 from django.views.generic import RedirectView
+from PIL import Image
+from rest_framework import permissions, status
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+import badgrlog
+
 from entity.api import BaseEntityDetailView, VersionedObjectMixin
 from institution.models import Faculty, Institution
 from issuer import utils
@@ -23,11 +30,6 @@ from issuer.models import BadgeClass, BadgeInstance, Issuer
 from mainsite.exceptions import BadgrApiException400
 from mainsite.models import BadgrApp
 from mainsite.utils import OriginSetting
-from PIL import Image
-from rest_framework import permissions, status
-from rest_framework.exceptions import ValidationError
-from rest_framework.response import Response
-from rest_framework.views import APIView
 from signing.models import PublicKeyIssuer
 
 logger = badgrlog.BadgrLogger()

@@ -5,11 +5,12 @@ from os import environ, listdir
 from os.path import basename, dirname, isfile, join
 from random import randrange
 
-from badgeuser.models import BadgeUser
 from django.conf import settings
 from django.core.management.base import BaseCommand
 from django.db import connection
 from django.utils import timezone
+
+from badgeuser.models import BadgeUser
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, BadgeInstance, Issuer
 from mainsite.seeds.constants import INSTITUTION_UNIVERSITY_EXAMPLE_ORG

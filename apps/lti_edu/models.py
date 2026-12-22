@@ -2,6 +2,7 @@ import random  # noqa: EXE002
 
 from django.db import models
 from django.utils import timezone
+
 from entity.models import BaseVersionedEntity
 from issuer.models import BadgeClass
 

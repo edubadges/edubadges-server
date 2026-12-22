@@ -1,5 +1,6 @@
-from basic_models.actions import DeleteRequiresPermission, ToggleActive
 from django.contrib.admin import site as admin_site
+
+from basic_models.actions import DeleteRequiresPermission, ToggleActive
 
 from .admin import AutoGroupMeta, CreatedUpdatedBy, LocalPreview
 

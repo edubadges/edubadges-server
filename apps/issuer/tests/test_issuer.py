@@ -1,9 +1,10 @@
 import copy
 import os
 
-from directaward.models import DirectAward
 from django.db.models import ProtectedError
 from django.urls import reverse
+
+from directaward.models import DirectAward
 from institution.models import Institution
 from issuer.models import BadgeClass, Issuer
 from issuer.testfiles.helper import badgeclass_json, issuer_json
