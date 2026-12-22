@@ -20,6 +20,7 @@ from django.shortcuts import redirect
 from jose.exceptions import JWTError
 
 from badgeuser.models import BadgeUser
+from badgrsocialauth.providers.eduid.provider import EduIDProvider
 from badgrsocialauth.providers.eduid.signals import val_name_audit_trail_signal
 from badgrsocialauth.providers.oidc_utils import verify_id_token
 from badgrsocialauth.utils import (
@@ -28,8 +29,6 @@ from badgrsocialauth.utils import (
     update_user_params,
 )
 from mainsite.models import BadgrApp
-
-from .provider import EduIDProvider
 
 logger = logging.getLogger("Badgr.Debug")
 

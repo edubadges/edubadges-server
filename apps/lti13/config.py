@@ -14,7 +14,7 @@ class DjangoDbToolConf(ToolConfAbstract):
     _keys_cls = None
 
     def __init__(self):
-        from .models import LtiTool, LtiToolKey  # noqa: PLC0415
+        from lti13.models import LtiTool, LtiToolKey  # noqa: PLC0415
 
         super().__init__()
         self._lti_tools = {}

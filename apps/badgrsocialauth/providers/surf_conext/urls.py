@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from badgrsocialauth.providers.surf_conext import views
 
 urlpatterns = [
     # note: in registering the badgr app at SurfConext, the callback url is explicitly registered on 'openid'

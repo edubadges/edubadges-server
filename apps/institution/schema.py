@@ -2,6 +2,7 @@ import graphene
 
 from graphene_django.types import DjangoObjectType
 
+from institution.models import BadgeClassTag, Faculty, Institution
 from issuer.models import Issuer
 from issuer.schema import IssuerType
 from mainsite.graphql_utils import (
@@ -14,8 +15,6 @@ from mainsite.graphql_utils import (
 )
 from mainsite.utils import generate_image_url
 from staff.schema import FacultyStaffType, InstitutionStaffType
-
-from .models import BadgeClassTag, Faculty, Institution
 
 
 class FacultyType(

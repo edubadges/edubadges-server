@@ -70,3 +70,6 @@ ignore = [
 
 [lint.isort]
 lines-between-types = 1
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"

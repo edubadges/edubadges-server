@@ -1,4 +1,4 @@
-from .base import BaseBadgrEvent
+from badgrlog.events.base import BaseBadgrEvent
 
 
 class BasePermissionEvent(BaseBadgrEvent):

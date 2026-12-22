@@ -7,12 +7,11 @@ from rest_framework.exceptions import ErrorDetail
 from rest_framework.serializers import PrimaryKeyRelatedField
 
 from badgeuser.models import BadgeUser
+from institution.models import BadgeClassTag, Faculty, Institution
 from mainsite.drf_fields import ValidImageField
 from mainsite.exceptions import BadgrValidationError
 from mainsite.mixins import InternalValueErrorOverrideMixin
 from mainsite.serializers import BaseSlugRelatedField, StripTagsCharField
-
-from .models import BadgeClassTag, Faculty, Institution
 
 
 class InstitutionSlugRelatedField(BaseSlugRelatedField):

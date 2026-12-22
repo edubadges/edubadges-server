@@ -8,6 +8,17 @@ from graphene_django.types import Connection, DjangoObjectType
 
 from directaward.schema import DirectAwardBundleType, DirectAwardType
 from endorsement.schema import EndorsementType
+from issuer.models import (
+    BadgeClass,
+    BadgeClassAlignment,
+    BadgeClassExtension,
+    BadgeInstance,
+    BadgeInstanceCollection,
+    BadgeInstanceEvidence,
+    BadgeInstanceExtension,
+    Issuer,
+    IssuerExtension,
+)
 from lti_edu.schema import StudentsEnrolledType
 from mainsite.graphql_utils import (
     ContentTypeIdResolverMixin,
@@ -22,18 +33,6 @@ from mainsite.graphql_utils import (
 )
 from mainsite.utils import generate_image_url
 from staff.schema import BadgeClassStaffType, IssuerStaffType
-
-from .models import (
-    BadgeClass,
-    BadgeClassAlignment,
-    BadgeClassExtension,
-    BadgeInstance,
-    BadgeInstanceCollection,
-    BadgeInstanceEvidence,
-    BadgeInstanceExtension,
-    Issuer,
-    IssuerExtension,
-)
 
 
 class ExtensionResolverMixin:

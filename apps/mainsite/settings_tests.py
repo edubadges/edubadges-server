@@ -1,6 +1,6 @@
 import tempfile
 
-from .settings import *  # noqa: F403
+from mainsite.settings import *  # noqa: F403
 
 # disable logging for tests
 LOGGING = {}

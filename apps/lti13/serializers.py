@@ -3,8 +3,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.serializers import PrimaryKeyRelatedField
 
 from issuer.models import BadgeClass
-
-from .models import LtiCourse, LtiTool
+from lti13.models import LtiCourse, LtiTool
 
 
 class LtiCourseSerializer(serializers.Serializer):

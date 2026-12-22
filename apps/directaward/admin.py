@@ -1,10 +1,9 @@
 # mypy: ignore-errors
 from django.contrib import admin
 
+from directaward.models import DirectAward, DirectAwardBundle
 from mainsite.admin import badgr_admin
 from mainsite.utils import admin_list_linkify
-
-from .models import DirectAward, DirectAwardBundle
 
 
 class DirectAwardAdmin(admin.ModelAdmin):

@@ -2,7 +2,7 @@ import graphene
 
 from graphene_django.types import DjangoObjectType
 
-from .models import StudentsEnrolled
+from lti_edu.models import StudentsEnrolled
 
 
 class StudentsEnrolledType(DjangoObjectType):

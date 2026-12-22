@@ -19,6 +19,14 @@ from rest_framework.serializers import PrimaryKeyRelatedField
 from badgeuser.serializers import BadgeUserIdentifierField
 from institution.models import BadgeClassTag, Institution
 from institution.serializers import FacultySlugRelatedField
+from issuer.models import (
+    BadgeClass,
+    BadgeClassExtension,
+    BadgeInstance,
+    BadgeInstanceCollection,
+    Issuer,
+    IssuerExtension,
+)
 from lti_edu.models import StudentsEnrolled
 from mainsite.drf_fields import ValidImageField
 from mainsite.exceptions import BadgrValidationError, BadgrValidationFieldError
@@ -32,8 +40,6 @@ from mainsite.serializers import (
 )
 from mainsite.utils import OriginSetting, add_watermark, resize_image
 from mainsite.validators import BadgeExtensionValidator
-
-from .models import BadgeClass, BadgeClassExtension, BadgeInstance, BadgeInstanceCollection, Issuer, IssuerExtension
 
 
 class IssuerSlugRelatedField(BaseSlugRelatedField):

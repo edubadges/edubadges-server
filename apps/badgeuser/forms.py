@@ -1,6 +1,6 @@
 from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 
-from .models import BadgeUser
+from badgeuser.models import BadgeUser
 
 
 class BadgeUserCreationForm(UserCreationForm):

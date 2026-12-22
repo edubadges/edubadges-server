@@ -11,8 +11,7 @@ from mainsite.models import BadgrApp
 
 # BadgrApp
 from mainsite.seeds.constants import EDU_BADGES_FACULTY_NAME, EDU_BADGES_ISSUER_NAME, SURF_INSTITUTION_NAME
-
-from .util import add_terms_institution
+from mainsite.seeds.util import add_terms_institution
 
 settings.SUPPRESS_EMAILS = 1
 badgr_app_id = settings.BADGR_APP_ID

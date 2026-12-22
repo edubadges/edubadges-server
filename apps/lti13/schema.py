@@ -2,7 +2,7 @@ import graphene
 
 from graphene_django.types import DjangoObjectType
 
-from .models import LtiCourse, LtiTool
+from lti13.models import LtiCourse, LtiTool
 
 
 class LtiToolType(DjangoObjectType):

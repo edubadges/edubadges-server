@@ -25,6 +25,7 @@ from cachemodel.models import CacheModel
 from directaward.models import DirectAward, DirectAwardBundle
 from entity.models import BaseVersionedEntity, EntityUserProvisionmentMixin
 from issuer.managers import BadgeClassManager, BadgeInstanceEvidenceManager, BadgeInstanceManager, IssuerManager
+from issuer.utils import CURRENT_OBI_VERSION, add_obi_version_ifneeded, generate_sha256_hashstring, get_obi_context
 from mainsite.exceptions import BadgrValidationError, BadgrValidationFieldError, BadgrValidationMultipleFieldError
 from mainsite.mixins import DefaultLanguageMixin, ImageUrlGetterMixin
 from mainsite.models import ArchiveMixin, BadgrApp, BaseAuditedModel
@@ -33,13 +34,6 @@ from signing import tsob
 from signing.models import AssertionTimeStamp, PublicKey, PublicKeyIssuer
 from staff.mixins import PermissionedModelMixin
 from staff.models import BadgeClassStaff, IssuerStaff
-
-from .utils import (
-    CURRENT_OBI_VERSION,
-    add_obi_version_ifneeded,
-    generate_sha256_hashstring,
-    get_obi_context,
-)
 
 AUTH_USER_MODEL = getattr(settings, "AUTH_USER_MODEL", "auth.User")
 logger = logging.getLogger("Badgr.Debug")
