@@ -6,15 +6,27 @@ import uuid
 from collections import OrderedDict
 from itertools import chain
 
-from badgeuser.serializers import BadgeUserIdentifierField
 from django.conf import settings
 from django.core.validators import URLValidator
 from django.db import IntegrityError
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.html import strip_tags
+from rest_framework import serializers
+from rest_framework.exceptions import ErrorDetail, ValidationError
+from rest_framework.serializers import PrimaryKeyRelatedField
+
+from badgeuser.serializers import BadgeUserIdentifierField
 from institution.models import BadgeClassTag, Institution
 from institution.serializers import FacultySlugRelatedField
+from issuer.models import (
+    BadgeClass,
+    BadgeClassExtension,
+    BadgeInstance,
+    BadgeInstanceCollection,
+    Issuer,
+    IssuerExtension,
+)
 from lti_edu.models import StudentsEnrolled
 from mainsite.drf_fields import ValidImageField
 from mainsite.exceptions import BadgrValidationError, BadgrValidationFieldError
@@ -28,11 +40,6 @@ from mainsite.serializers import (
 )
 from mainsite.utils import OriginSetting, add_watermark, resize_image
 from mainsite.validators import BadgeExtensionValidator
-from rest_framework import serializers
-from rest_framework.exceptions import ErrorDetail, ValidationError
-from rest_framework.serializers import PrimaryKeyRelatedField
-
-from .models import BadgeClass, BadgeClassExtension, BadgeInstance, BadgeInstanceCollection, Issuer, IssuerExtension
 
 
 class IssuerSlugRelatedField(BaseSlugRelatedField):

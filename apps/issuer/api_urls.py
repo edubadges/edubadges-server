@@ -1,4 +1,5 @@
 from django.urls import path
+
 from issuer.api import (
     BadgeClassArchiveView,
     BadgeClassDeleteView,

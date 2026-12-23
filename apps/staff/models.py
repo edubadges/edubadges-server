@@ -4,9 +4,10 @@ from auditlog.registry import auditlog
 from django.conf import settings
 from django.db import models
 from django.forms.models import model_to_dict
+from rest_framework import serializers
+
 from entity.models import BaseVersionedEntity
 from mainsite.exceptions import BadgrValidationError
-from rest_framework import serializers
 from signing.models import SymmetricKey
 
 

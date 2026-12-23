@@ -10,7 +10,7 @@ except ImportError:
         pass
 
 
-from .managers import ActiveObjectsManager
+from basic_models.managers import ActiveObjectsManager
 
 AUTH_USER_MODEL = getattr(settings, "AUTH_USER_MODEL", "auth.User")
 

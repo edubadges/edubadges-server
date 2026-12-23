@@ -9,9 +9,10 @@ import requests
 
 from allauth.socialaccount.models import SocialAccount
 from django.conf import settings
-from mainsite.exceptions import TermsNotAcceptedException
 from rest_framework.authentication import BaseAuthentication
 from rest_framework.exceptions import AuthenticationFailed
+
+from mainsite.exceptions import TermsNotAcceptedException
 
 GENERAL_TERMS_PATH = "/mobile/api/accept-general-terms"
 PROFILE_PATH = "/mobile/api/profile"

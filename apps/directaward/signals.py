@@ -2,11 +2,10 @@ import logging
 
 import django.dispatch
 
-from directaward.models import DirectAward
 from django.dispatch import receiver
-from issuer.models import BadgeClass
 
-from .models import DirectAwardAuditTrail
+from directaward.models import DirectAward, DirectAwardAuditTrail
+from issuer.models import BadgeClass
 
 # Signals doc: https://docs.djangoproject.com/en/4.2/topics/signals/
 audit_trail_signal = django.dispatch.Signal()  # creates a custom signal and specifies the args required.

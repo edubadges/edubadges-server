@@ -1,11 +1,12 @@
+from rest_framework.response import Response
+from rest_framework.status import HTTP_204_NO_CONTENT
+
 import badgrlog
 
 from entity.api import BaseEntityDetailView, BaseEntityListView, VersionedObjectMixin
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, Issuer
 from mainsite.permissions import AuthenticatedWithVerifiedEmail
-from rest_framework.response import Response
-from rest_framework.status import HTTP_204_NO_CONTENT
 from staff.models import BadgeClassStaff, FacultyStaff, InstitutionStaff, IssuerStaff
 from staff.permissions import HasObjectPermission, StaffMembershipWithinScope
 from staff.serializers import (

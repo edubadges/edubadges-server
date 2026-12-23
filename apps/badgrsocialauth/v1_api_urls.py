@@ -1,5 +1,6 @@
-from badgrsocialauth.api import BadgrSocialAccountConnect, BadgrSocialAccountDetail, BadgrSocialAccountList
 from django.urls import path
+
+from badgrsocialauth.api import BadgrSocialAccountConnect, BadgrSocialAccountDetail, BadgrSocialAccountList
 
 urlpatterns = [
     path("socialaccounts", BadgrSocialAccountList.as_view(), name="v1_api_user_socialaccount_list"),

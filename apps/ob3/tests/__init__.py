@@ -1,1 +1,1 @@
-from .tests import *  # noqa: F403
+from ob3.tests.tests import *  # noqa: F403

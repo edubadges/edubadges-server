@@ -1,6 +1,6 @@
 import logging
 
-from .events.base import BaseBadgrEvent
+from badgrlog.events.base import BaseBadgrEvent
 
 
 class BadgrLogger:

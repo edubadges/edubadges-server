@@ -1,7 +1,8 @@
-from cachemodel import CACHE_FOREVER_TIMEOUT
-from cachemodel.utils import generate_cache_key
 from django.core.cache import cache
 from django.db import models
+
+from cachemodel import CACHE_FOREVER_TIMEOUT
+from cachemodel.utils import generate_cache_key
 
 
 class CacheModelManager(models.Manager):

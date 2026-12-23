@@ -1,3 +1,5 @@
+from django.urls import path, re_path
+
 from badgeuser.api import (
     AcceptProvisionmentDetail,
     AcceptTermsView,
@@ -8,7 +10,6 @@ from badgeuser.api import (
     UserProvisionmentDetail,
 )
 from badgeuser.api_v1 import BadgeUserEmailDetail, BadgeUserEmailList, FeedbackView
-from django.urls import path, re_path
 
 urlpatterns = [
     path("profile", BadgeUserDetail.as_view(), name="v1_api_user_profile"),

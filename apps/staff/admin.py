@@ -1,4 +1,5 @@
 from django.contrib.admin import ModelAdmin
+
 from mainsite.admin import badgr_admin
 from mainsite.utils import admin_list_linkify
 from staff.models import BadgeClassStaff, FacultyStaff, InstitutionStaff, IssuerStaff

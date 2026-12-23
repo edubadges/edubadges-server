@@ -1,14 +1,15 @@
-import badgrlog
-
 from auditlog.mixins import LogAccessMixin
 from django.db.models import ProtectedError
 from django.http import Http404
-from entity.utils import validate_errors
-from issuer.permissions import NoUnrevokedAssertionsPermission
-from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from rest_framework.response import Response
 from rest_framework.status import HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND
 from rest_framework.views import APIView
+
+import badgrlog
+
+from entity.utils import validate_errors
+from issuer.permissions import NoUnrevokedAssertionsPermission
+from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from staff.permissions import HasObjectPermission
 
 

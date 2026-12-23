@@ -1,6 +1,8 @@
 import importlib
 
 from allauth.socialaccount import providers
+from django.urls import path, re_path
+
 from badgrsocialauth.views import (
     BadgrAccountConnected,
     BadgrSocialAccountVerifyEmail,
@@ -9,7 +11,6 @@ from badgrsocialauth.views import (
     BadgrSocialLoginCancel,
     ImpersonateUser,
 )
-from django.urls import path, re_path
 
 urlpatterns = [
     re_path(r"^sociallogin", BadgrSocialLogin.as_view(permanent=False), name="socialaccount_login"),

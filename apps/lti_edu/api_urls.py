@@ -1,4 +1,5 @@
 from django.urls import path, re_path
+
 from lti_edu.api import EnrollmentDetail, StudentEnrollmentList, StudentsEnrolledList
 
 urlpatterns = [

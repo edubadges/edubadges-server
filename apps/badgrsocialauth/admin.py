@@ -1,4 +1,5 @@
 from allauth.socialaccount.admin import SocialAccountAdmin
+
 from badgeuser.models import StudentAffiliation
 
 

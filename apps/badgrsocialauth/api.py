@@ -1,20 +1,21 @@
 from allauth.socialaccount.adapter import get_adapter
 from allauth.socialaccount.models import SocialAccount
-from badgeuser.authcode import authcode_for_accesstoken
-from badgrsocialauth.permissions import IsSocialAccountOwner
-from badgrsocialauth.serializers import BadgrSocialAccountSerializerV1
 from django.contrib.auth import logout
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.urls import reverse
-from entity.api import BaseEntityDetailView, BaseEntityListView
-from issuer.permissions import BadgrOAuthTokenHasScope
-from mainsite.permissions import AuthenticatedWithVerifiedEmail
-from mainsite.utils import OriginSetting
 from oauth2_provider.models import AccessToken
 from rest_framework.response import Response
 from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_403_FORBIDDEN, HTTP_404_NOT_FOUND
 from rest_framework.views import APIView
+
+from badgeuser.authcode import authcode_for_accesstoken
+from badgrsocialauth.permissions import IsSocialAccountOwner
+from badgrsocialauth.serializers import BadgrSocialAccountSerializerV1
+from entity.api import BaseEntityDetailView, BaseEntityListView
+from issuer.permissions import BadgrOAuthTokenHasScope
+from mainsite.permissions import AuthenticatedWithVerifiedEmail
+from mainsite.utils import OriginSetting
 
 
 class BadgrSocialAccountList(BaseEntityListView):

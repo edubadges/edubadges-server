@@ -1,4 +1,5 @@
 from django.urls import path
+
 from endorsement.api import EndorsementDetail, EndorsementList, EndorsementResend
 
 urlpatterns = [

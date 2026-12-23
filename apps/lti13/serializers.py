@@ -1,9 +1,9 @@
-from issuer.models import BadgeClass
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.serializers import PrimaryKeyRelatedField
 
-from .models import LtiCourse, LtiTool
+from issuer.models import BadgeClass
+from lti13.models import LtiCourse, LtiTool
 
 
 class LtiCourseSerializer(serializers.Serializer):

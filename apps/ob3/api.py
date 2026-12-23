@@ -7,12 +7,13 @@ import requests
 
 from django.core.exceptions import BadRequest, ObjectDoesNotExist
 from django.http import Http404
-from mainsite.permissions import AuthenticatedWithVerifiedEmail
-from mainsite.settings import EC_ISSUER_URL
 from rest_framework import status
 from rest_framework.request import Request
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from mainsite.permissions import AuthenticatedWithVerifiedEmail
+from mainsite.settings import EC_ISSUER_URL
 
 logger = logging.getLogger("django")
 

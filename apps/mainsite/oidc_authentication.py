@@ -7,11 +7,12 @@ from http import HTTPStatus
 
 import requests
 
-from badgeuser.models import BadgeUser
 from django.conf import settings
 from django.core.exceptions import BadRequest
-from institution.models import Institution
 from rest_framework.authentication import BaseAuthentication
+
+from badgeuser.models import BadgeUser
+from institution.models import Institution
 
 
 class OIDCAuthentication(BaseAuthentication):

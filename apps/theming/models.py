@@ -3,6 +3,7 @@ import os
 from django.conf import settings
 from django.db import models
 from django.utils.functional import lazy
+
 from institution.models import Institution
 from mainsite.models import BadgrApp
 

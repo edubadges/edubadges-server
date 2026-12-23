@@ -1,8 +1,8 @@
 # mypy: ignore-errors
 from django.contrib import admin
-from mainsite.admin import badgr_admin
 
-from .models import LtiTool, LtiToolKey
+from lti13.models import LtiTool, LtiToolKey
+from mainsite.admin import badgr_admin
 
 
 class LtiToolKeyAdmin(admin.ModelAdmin):

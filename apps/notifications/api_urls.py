@@ -1,4 +1,5 @@
 from django.urls import path
+
 from notifications.api import NotificationsView
 
 urlpatterns = [

@@ -1,7 +1,8 @@
 import graphene
 
-from endorsement.models import Endorsement
 from graphene_django.types import DjangoObjectType
+
+from endorsement.models import Endorsement
 
 
 class EndorsementType(DjangoObjectType):

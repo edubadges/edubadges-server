@@ -2,11 +2,12 @@ import datetime
 import urllib.parse
 import uuid
 
-from cachemodel.decorators import cached_method
-from cachemodel.models import CacheModel
 from django.conf import settings
 from django.db import IntegrityError, models
 from django.utils.html import strip_tags
+
+from cachemodel.decorators import cached_method
+from cachemodel.models import CacheModel
 from entity.models import BaseVersionedEntity
 from mainsite.exceptions import BadgrValidationError
 from mainsite.models import BaseAuditedModel

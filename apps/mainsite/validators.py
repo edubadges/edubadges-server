@@ -1,6 +1,7 @@
-from mainsite.extensions_validators import BaseExtensionValidator
 from PIL import Image
 from rest_framework.exceptions import ValidationError
+
+from mainsite.extensions_validators import BaseExtensionValidator
 
 
 class ValidImageValidator:

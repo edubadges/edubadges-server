@@ -2,10 +2,8 @@ from django.contrib.admin import ModelAdmin, TabularInline
 from django.http import HttpResponseRedirect
 from django.urls import reverse
 from django_object_actions import DjangoObjectActions
-from mainsite.admin import badgr_admin
-from mainsite.utils import admin_list_linkify
 
-from .models import (
+from issuer.models import (
     BadgeClass,
     BadgeClassAlignment,
     BadgeClassExtension,
@@ -14,6 +12,8 @@ from .models import (
     Issuer,
     IssuerExtension,
 )
+from mainsite.admin import badgr_admin
+from mainsite.utils import admin_list_linkify
 
 
 class IssuerStaffInline(TabularInline):

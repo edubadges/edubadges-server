@@ -1,5 +1,6 @@
-from badgeuser.models import BadgeUser
 from django.contrib.auth.backends import ModelBackend
+
+from badgeuser.models import BadgeUser
 
 
 class CachedModelBackend(ModelBackend):

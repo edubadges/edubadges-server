@@ -7,6 +7,10 @@ from allauth.exceptions import ImmediateHttpResponse
 from allauth.socialaccount import app_settings
 from allauth.socialaccount.adapter import DefaultSocialAccountAdapter
 from allauth.utils import email_address_exists
+from django.conf import settings
+from django.http import Http404, HttpResponseForbidden, HttpResponseRedirect
+from rest_framework.exceptions import AuthenticationFailed
+
 from badgeuser.authcode import accesstoken_for_authcode
 from badgrsocialauth.utils import (
     AuthErrorCode,
@@ -14,9 +18,6 @@ from badgrsocialauth.utils import (
     get_session_badgr_app,
     set_session_verification_email,
 )
-from django.conf import settings
-from django.http import Http404, HttpResponseForbidden, HttpResponseRedirect
-from rest_framework.exceptions import AuthenticationFailed
 
 
 class BadgrSocialAccountAdapter(DefaultSocialAccountAdapter):

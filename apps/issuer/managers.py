@@ -11,6 +11,7 @@ from django.core.files.base import ContentFile
 from django.core.files.storage import DefaultStorage
 from django.db import models, transaction
 from django.urls import Resolver404, resolve
+
 from mainsite.utils import OriginSetting, fetch_remote_file_to_storage, list_of
 
 

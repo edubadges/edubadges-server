@@ -1,8 +1,9 @@
 from collections import OrderedDict
 from itertools import chain
 
-from mainsite.utils import generate_image_url
 from rest_framework import serializers
+
+from mainsite.utils import generate_image_url
 
 
 class ImageUrlGetterMixin:

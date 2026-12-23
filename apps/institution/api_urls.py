@@ -1,4 +1,5 @@
 from django.urls import path
+
 from institution.api import (
     FacultyArchiveView,
     FacultyDeleteView,

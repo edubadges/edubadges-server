@@ -1,10 +1,11 @@
+from django.urls import path
+
 from backpack.api import (
     BackpackAssertionDetail,
     BackpackAssertionDetailImage,
     BackpackAwardDetail,
     ShareBackpackAssertion,
 )
-from django.urls import path
 
 urlpatterns = [
     path("awards/<str:entity_id>", BackpackAwardDetail.as_view(), name="v1_api_award_detail"),

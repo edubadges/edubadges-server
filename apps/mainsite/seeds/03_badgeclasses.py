@@ -1,6 +1,7 @@
 import json  # noqa: N999
 
 from django.conf import settings
+
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, BadgeClassExtension, Issuer
 from mainsite.seeds.constants import (

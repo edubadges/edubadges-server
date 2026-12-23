@@ -1,11 +1,11 @@
-from badgeuser.admin import TermsInline
-from badgeuser.models import BadgeUser
 from django.contrib import admin
 from django.forms import ModelForm
+
+from badgeuser.admin import TermsInline
+from badgeuser.models import BadgeUser
+from institution.models import Faculty, Institution
 from mainsite.admin import badgr_admin
 from mainsite.utils import admin_list_linkify
-
-from .models import Faculty, Institution
 
 
 class InstitutionForm(ModelForm):

@@ -1,7 +1,7 @@
-from basic_models.actions import DeleteRequiresPermission, ToggleActive
 from django.contrib.admin import site as admin_site
 
-from .admin import AutoGroupMeta, CreatedUpdatedBy, LocalPreview
+from basic_models.actions import DeleteRequiresPermission, ToggleActive
+from basic_models.admin.admin import AutoGroupMeta, CreatedUpdatedBy, LocalPreview
 
 
 class site:  # noqa: N801

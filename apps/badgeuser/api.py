@@ -1,5 +1,16 @@
 import datetime
 
+from django.db.models import ProtectedError
+from drf_spectacular.utils import (
+    extend_schema,
+    inline_serializer,
+)
+from rest_framework import permissions, serializers, status
+from rest_framework.response import Response
+from rest_framework.serializers import ValidationError
+from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND
+from rest_framework.views import APIView
+
 from badgeuser.models import BadgeUser, Terms, TermsAgreement, UserProvisionment
 from badgeuser.permissions import BadgeUserIsAuthenticatedUser, InstitutionAdmin
 from badgeuser.serializers import (
@@ -10,19 +21,9 @@ from badgeuser.serializers import (
     UserProvisionmentSerializerForEdit,
 )
 from directaward.models import DirectAwardBundle
-from django.db.models import ProtectedError
-from drf_spectacular.utils import (
-    extend_schema,
-    inline_serializer,
-)
 from entity.api import BaseEntityDetailView, BaseEntityListView
 from mainsite.exceptions import BadgrApiException400, BadgrValidationError
 from mainsite.permissions import AuthenticatedWithVerifiedEmail
-from rest_framework import permissions, serializers, status
-from rest_framework.response import Response
-from rest_framework.serializers import ValidationError
-from rest_framework.status import HTTP_200_OK, HTTP_201_CREATED, HTTP_204_NO_CONTENT, HTTP_404_NOT_FOUND
-from rest_framework.views import APIView
 from staff.permissions import HasObjectPermission
 
 RATE_LIMIT_DELTA = datetime.timedelta(minutes=5)

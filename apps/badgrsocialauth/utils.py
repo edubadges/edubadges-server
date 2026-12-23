@@ -7,10 +7,10 @@ from allauth.account.models import EmailAddress
 from allauth.socialaccount.providers.base import ProviderAccount
 from django.conf import settings
 from django.db import transaction
+from rest_framework.authentication import TokenAuthentication
 
 # from badgeuser.models import TermsVersion
 from mainsite.models import BadgrApp
-from rest_framework.authentication import TokenAuthentication
 
 # from mainsite.views import TermsAndConditionsView
 

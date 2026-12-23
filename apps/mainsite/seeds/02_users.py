@@ -3,6 +3,7 @@ import uuid
 
 from allauth.account.models import EmailAddress
 from allauth.socialaccount.models import SocialAccount
+
 from badgeuser.models import BadgeUser, StudentAffiliation, TermsAgreement
 from institution.models import Institution
 from mainsite.seeds.constants import (
@@ -15,9 +16,8 @@ from mainsite.seeds.constants import (
     INSTITUTION_UNIVERSITY_EXAMPLE_ORG,
     REVOKED_STUDENT_EMAIL,
 )
+from mainsite.seeds.util import add_terms_institution
 from staff.models import InstitutionStaff
-
-from .util import add_terms_institution
 
 # Institution
 institutions = [

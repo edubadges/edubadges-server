@@ -1,5 +1,6 @@
 from allauth.socialaccount import providers
 from allauth.socialaccount.providers.base import Provider
+
 from badgrsocialauth.utils import BadgrSocialAuthProviderMixin
 
 

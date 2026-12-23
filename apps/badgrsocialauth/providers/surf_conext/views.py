@@ -14,24 +14,24 @@ from allauth.socialaccount.helpers import (
     complete_social_login,
     render_authentication_error,
 )
+from django.conf import settings
+from django.http import HttpResponseRedirect
+from django.shortcuts import redirect
+from django.views.decorators.csrf import csrf_exempt
+from jose.exceptions import JWTError
+
 from badgeuser.models import UserProvisionment
 from badgrsocialauth.providers.oidc_utils import verify_id_token
+from badgrsocialauth.providers.surf_conext.provider import SurfConextProvider
 from badgrsocialauth.utils import (
     AuthErrorCode,
     get_session_authcode,
     get_verified_user,
     set_session_badgr_app,
 )
-from django.conf import settings
-from django.http import HttpResponseRedirect
-from django.shortcuts import redirect
-from django.views.decorators.csrf import csrf_exempt
 from institution.models import Institution
-from jose.exceptions import JWTError
 from mainsite.exceptions import BadgrValidationError
 from mainsite.models import BadgrApp
-
-from .provider import SurfConextProvider
 
 logger = logging.getLogger("Badgr.Debug")
 

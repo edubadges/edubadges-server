@@ -6,11 +6,6 @@ from itertools import chain
 
 from allauth.account.models import EmailAddress, EmailConfirmation
 from auditlog.registry import auditlog
-from badgeuser.managers import BadgeUserManager, CachedEmailAddressManager, EmailAddressCacheModelManager
-from badgeuser.utils import generate_badgr_username
-from cachemodel.decorators import cached_method
-from cachemodel.models import CacheModel
-from directaward.models import DirectAward, DirectAwardBundle
 from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.contrib.contenttypes.fields import GenericForeignKey
@@ -23,16 +18,22 @@ from django.db.models.constraints import UniqueConstraint
 from django.utils import timezone
 from django.utils.html import strip_tags
 from django.utils.translation import gettext_lazy as _
+from jsonfield import JSONField
+from oauth2_provider.models import AccessToken, Application
+from oauthlib.common import generate_token
+from rest_framework.authtoken.models import Token
+
+from badgeuser.managers import BadgeUserManager, CachedEmailAddressManager, EmailAddressCacheModelManager
+from badgeuser.utils import generate_badgr_username
+from cachemodel.decorators import cached_method
+from cachemodel.models import CacheModel
+from directaward.models import DirectAward, DirectAwardBundle
 from entity.models import BaseVersionedEntity
 from issuer.models import BadgeInstance
-from jsonfield import JSONField
 from lti_edu.models import StudentsEnrolled
 from mainsite.exceptions import BadgrApiException400, BadgrValidationError
 from mainsite.models import ApplicationInfo, BadgrApp, BaseAuditedModel, EmailBlacklist
 from mainsite.utils import EmailMessageMaker, send_mail
-from oauth2_provider.models import AccessToken, Application
-from oauthlib.common import generate_token
-from rest_framework.authtoken.models import Token
 from signing.models import AssertionTimeStamp
 from staff.models import BadgeClassStaff, FacultyStaff, InstitutionStaff, IssuerStaff
 

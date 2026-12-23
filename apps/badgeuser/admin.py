@@ -4,11 +4,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.forms import ModelForm
 from django.urls import reverse
 from django.utils.html import format_html
-from mainsite.admin import badgr_admin
-from mainsite.utils import admin_list_linkify
-from staff.models import PermissionedRelationshipBase
 
-from .models import (
+from badgeuser.models import (
     BadgeUser,
     CachedEmailAddress,
     EmailAddressVariant,
@@ -18,6 +15,9 @@ from .models import (
     TermsUrl,
     UserProvisionment,
 )
+from mainsite.admin import badgr_admin
+from mainsite.utils import admin_list_linkify
+from staff.models import PermissionedRelationshipBase
 
 
 class EmailAddressInline(TabularInline):

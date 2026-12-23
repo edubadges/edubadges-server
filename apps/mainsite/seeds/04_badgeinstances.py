@@ -1,5 +1,6 @@
-from badgeuser.models import BadgeUser  # noqa: N999
-from django.conf import settings
+from django.conf import settings  # noqa: N999
+
+from badgeuser.models import BadgeUser
 from issuer.models import BadgeClass, BadgeInstance
 from lti_edu.models import StudentsEnrolled
 from mainsite.models import BadgrApp

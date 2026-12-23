@@ -3,11 +3,12 @@ import re
 from collections import OrderedDict
 
 from auditlog.registry import auditlog
-from cachemodel.decorators import cached_method
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
 from django.urls import reverse
+
+from cachemodel.decorators import cached_method
 from entity.models import BaseVersionedEntity, EntityUserProvisionmentMixin
 from mainsite.exceptions import BadgrValidationFieldError, BadgrValidationMultipleFieldError
 from mainsite.mixins import DefaultLanguageMixin, ImageUrlGetterMixin

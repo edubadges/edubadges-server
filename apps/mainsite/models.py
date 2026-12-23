@@ -6,8 +6,6 @@ import urllib.parse
 from datetime import datetime, timedelta
 from hashlib import sha1
 
-from basic_models.models import CreatedUpdatedAt, CreatedUpdatedBy, IsActive
-from cachemodel.models import CacheModel
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import models, transaction
@@ -16,6 +14,9 @@ from django.urls import reverse
 from django.utils.deconstruct import deconstructible
 from oauth2_provider.models import AccessToken
 from rest_framework.authtoken.models import Token
+
+from basic_models.models import CreatedUpdatedAt, CreatedUpdatedBy, IsActive
+from cachemodel.models import CacheModel
 
 AUTH_USER_MODEL = getattr(settings, "AUTH_USER_MODEL", "auth.User")
 

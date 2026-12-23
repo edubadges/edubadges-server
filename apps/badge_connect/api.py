@@ -9,10 +9,11 @@ import requests
 from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
-from issuer.models import BadgeInstance
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
+
+from issuer.models import BadgeInstance
 
 
 class BadgeConnectView(APIView):

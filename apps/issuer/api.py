@@ -1,7 +1,12 @@
-import badgrlog
-
 from auditlog.mixins import LogAccessMixin
 from drf_spectacular.utils import extend_schema, inline_serializer
+from rest_framework import serializers, status
+from rest_framework.exceptions import ValidationError
+from rest_framework.response import Response
+from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
+
+import badgrlog
+
 from entity.api import BaseArchiveView, BaseEntityDetailView, BaseEntityListView, BaseEntityView, VersionedObjectMixin
 from issuer.models import BadgeClass, BadgeInstance, BadgeInstanceCollection, Issuer
 from issuer.permissions import IsBadgeInstanceOwner
@@ -13,10 +18,6 @@ from issuer.serializers import (
 )
 from mainsite.exceptions import BadgrApiException400, BadgrValidationFieldError
 from mainsite.permissions import AuthenticatedWithVerifiedEmail
-from rest_framework import serializers, status
-from rest_framework.exceptions import ValidationError
-from rest_framework.response import Response
-from rest_framework.status import HTTP_204_NO_CONTENT, HTTP_400_BAD_REQUEST, HTTP_404_NOT_FOUND
 from signing.models import AssertionTimeStamp
 from signing.permissions import MaySignAssertions
 from staff.permissions import HasObjectPermission

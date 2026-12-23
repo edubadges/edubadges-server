@@ -1,17 +1,17 @@
 import json  # noqa: N999
 
 from allauth.socialaccount.models import SocialApp
-from badgeuser.models import BadgeUser, Terms, TermsUrl
 from django.conf import settings
 from django.contrib.sites.models import Site
+
+from badgeuser.models import BadgeUser, Terms, TermsUrl
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, BadgeClassExtension, Issuer
 from mainsite.models import BadgrApp
 
 # BadgrApp
 from mainsite.seeds.constants import EDU_BADGES_FACULTY_NAME, EDU_BADGES_ISSUER_NAME, SURF_INSTITUTION_NAME
-
-from .util import add_terms_institution
+from mainsite.seeds.util import add_terms_institution
 
 settings.SUPPRESS_EMAILS = 1
 badgr_app_id = settings.BADGR_APP_ID

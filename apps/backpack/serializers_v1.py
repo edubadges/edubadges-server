@@ -1,14 +1,15 @@
 import datetime
 
-import badgrlog
-
 from django.urls import reverse
 from django.utils.dateparse import parse_date, parse_datetime
+from rest_framework import serializers
+from rest_framework.fields import SkipField
+
+import badgrlog
+
 from mainsite.drf_fields import Base64FileField
 from mainsite.serializers import MarkdownCharField
 from mainsite.utils import OriginSetting
-from rest_framework import serializers
-from rest_framework.fields import SkipField
 
 logger = badgrlog.BadgrLogger()
 

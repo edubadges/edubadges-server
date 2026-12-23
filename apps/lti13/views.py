@@ -5,20 +5,21 @@ from urllib.parse import parse_qs, urlparse
 from allauth.account.utils import perform_login
 from allauth.socialaccount import app_settings
 from allauth.socialaccount.models import SocialLogin
-from badgeuser.models import BadgeUser
-from badgrsocialauth.utils import set_session_badgr_app
 from django.conf import settings
 from django.contrib.auth import logout
 from django.core.cache import caches  # type: ignore  # noqa: PGH003
 from django.http import JsonResponse
 from django.shortcuts import redirect
 from django.views.decorators.http import require_POST
-from institution.models import Institution
-from lti13.config import DjangoDbToolConf
-from mainsite.models import BadgrApp
 from pylti1p3.contrib.django import DjangoMessageLaunch, DjangoOIDCLogin
 from pylti1p3.launch_data_storage.cache import CacheDataStorage
 from pylti1p3.lineitem import LineItem
+
+from badgeuser.models import BadgeUser
+from badgrsocialauth.utils import set_session_badgr_app
+from institution.models import Institution
+from lti13.config import DjangoDbToolConf
+from mainsite.models import BadgrApp
 
 
 class DjangoNoSessionCacheDataStorage(CacheDataStorage):

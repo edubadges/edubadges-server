@@ -1,2 +1,2 @@
-from .badgrlogger import BadgrLogger  # noqa: F401
-from .events import *  # noqa: F403
+from badgrlog.badgrlogger import BadgrLogger  # noqa: F401
+from badgrlog.events import *  # noqa: F403

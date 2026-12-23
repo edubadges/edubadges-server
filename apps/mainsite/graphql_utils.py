@@ -1,9 +1,10 @@
 import graphene
 
-from badgeuser.models import UserProvisionment
 from django.contrib.contenttypes.models import ContentType
 from graphene.types.json import JSONString
 from graphene_django.types import DjangoObjectType
+
+from badgeuser.models import UserProvisionment
 from mainsite.exceptions import GraphQLException
 from staff.schema import PermissionType
 

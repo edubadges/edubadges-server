@@ -1,10 +1,11 @@
+from rest_framework import serializers
+
 import badgrlog
 
 from badgeuser.serializers import UserSlugRelatedField
 from institution.serializers import FacultySlugRelatedField, InstitutionSlugRelatedField
 from issuer.serializers import BadgeClassSlugRelatedField, IssuerSlugRelatedField
 from mainsite.utils import EmailMessageMaker
-from rest_framework import serializers
 from staff.models import BadgeClassStaff, FacultyStaff, InstitutionStaff, IssuerStaff
 
 logger = badgrlog.BadgrLogger()

@@ -29,6 +29,7 @@ exclude = [
     "venv",
     "migrations",
 ]
+src = ["apps"]
 
 [lint]
 select = ["ALL"]  # https://docs.astral.sh/ruff/rules/
@@ -69,3 +70,6 @@ ignore = [
 
 [lint.isort]
 lines-between-types = 1
+
+[lint.flake8-tidy-imports]
+ban-relative-imports = "all"

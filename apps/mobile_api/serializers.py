@@ -2,11 +2,13 @@ import json
 
 from urllib.parse import urlencode, urljoin
 
-from badgeuser.models import BadgeUser, Terms, TermsAgreement, TermsUrl
-from directaward.models import DirectAward
 from django.conf import settings
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiExample, extend_schema_field, extend_schema_serializer
+from rest_framework import serializers
+
+from badgeuser.models import BadgeUser, Terms, TermsAgreement, TermsUrl
+from directaward.models import DirectAward
 from institution.models import Faculty, Institution
 from issuer.models import (
     BadgeClass,
@@ -18,7 +20,6 @@ from issuer.models import (
     Issuer,
 )
 from lti_edu.models import StudentsEnrolled
-from rest_framework import serializers
 
 
 class InstitutionSerializer(serializers.ModelSerializer):

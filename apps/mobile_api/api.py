@@ -2,9 +2,6 @@ import logging
 
 import requests
 
-from badgeuser.models import StudentAffiliation, TermsAgreement
-from badgrsocialauth.utils import update_user_params
-from directaward.models import DirectAward, DirectAwardBundle
 from django.db.models import Q, Subquery
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
@@ -18,6 +15,15 @@ from drf_spectacular.utils import (
     inline_serializer,
 )
 from fcm_django.api.rest_framework import FCMDeviceAuthorizedViewSet, FCMDeviceSerializer
+from rest_framework import generics, serializers, status, viewsets
+from rest_framework.generics import ListAPIView
+from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from badgeuser.models import StudentAffiliation, TermsAgreement
+from badgrsocialauth.utils import update_user_params
+from directaward.models import DirectAward, DirectAwardBundle
 from institution.models import Institution
 from issuer.models import BadgeClass, BadgeInstance, BadgeInstanceCollection
 from lti_edu.models import StudentsEnrolled
@@ -45,11 +51,6 @@ from mobile_api.serializers import (
     UserProfileSerializer,
     UserSerializer,
 )
-from rest_framework import generics, serializers, status, viewsets
-from rest_framework.generics import ListAPIView
-from rest_framework.permissions import AllowAny, IsAuthenticated
-from rest_framework.response import Response
-from rest_framework.views import APIView
 
 permission_denied_response = OpenApiResponse(
     response=inline_serializer(name="PermissionDeniedResponse", fields={"detail": serializers.CharField()}),

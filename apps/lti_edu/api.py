@@ -3,6 +3,10 @@ import threading
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from drf_spectacular.utils import OpenApiExample, extend_schema, inline_serializer
+from rest_framework import serializers
+from rest_framework.response import Response
+from rest_framework.status import HTTP_200_OK
+
 from entity.api import BaseEntityDetailView, BaseEntityListView
 from issuer.models import BadgeClass
 from lti_edu.models import StudentsEnrolled
@@ -11,9 +15,6 @@ from mainsite.exceptions import BadgrApiException400, BadgrValidationError
 from mainsite.permissions import AuthenticatedWithVerifiedEmail
 from mainsite.utils import EmailMessageMaker, send_mail
 from notifications.models import BadgeClassUserNotification
-from rest_framework import serializers
-from rest_framework.response import Response
-from rest_framework.status import HTTP_200_OK
 from staff.permissions import HasObjectPermission
 
 

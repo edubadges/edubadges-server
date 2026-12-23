@@ -1,9 +1,10 @@
 import graphene
 
+from graphene_django.types import DjangoObjectType
+
 from badgeuser.models import BadgeUser, Terms, TermsAgreement, TermsUrl
 from directaward.models import DirectAwardBundle
 from directaward.schema import DirectAwardType
-from graphene_django.types import DjangoObjectType
 from lti_edu.schema import StudentsEnrolledType
 from mainsite.exceptions import GraphQLException
 from mainsite.graphql_utils import (

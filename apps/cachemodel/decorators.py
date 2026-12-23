@@ -1,8 +1,9 @@
 from functools import wraps
 
+from django.core.cache import cache
+
 from cachemodel import CACHE_FOREVER_TIMEOUT
 from cachemodel.utils import generate_cache_key
-from django.core.cache import cache
 
 
 def cached_method(auto_publish=False):  # noqa: FBT002

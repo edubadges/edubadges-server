@@ -14,7 +14,13 @@ from allauth.socialaccount.helpers import (
     complete_social_login,
     render_authentication_error,
 )
+from django.conf import settings
+from django.http import HttpResponseRedirect
+from django.shortcuts import redirect
+from jose.exceptions import JWTError
+
 from badgeuser.models import BadgeUser
+from badgrsocialauth.providers.eduid.provider import EduIDProvider
 from badgrsocialauth.providers.eduid.signals import val_name_audit_trail_signal
 from badgrsocialauth.providers.oidc_utils import verify_id_token
 from badgrsocialauth.utils import (
@@ -22,13 +28,7 @@ from badgrsocialauth.utils import (
     set_session_badgr_app,
     update_user_params,
 )
-from django.conf import settings
-from django.http import HttpResponseRedirect
-from django.shortcuts import redirect
-from jose.exceptions import JWTError
 from mainsite.models import BadgrApp
-
-from .provider import EduIDProvider
 
 logger = logging.getLogger("Badgr.Debug")
 

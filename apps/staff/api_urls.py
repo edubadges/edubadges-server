@@ -1,4 +1,5 @@
 from django.urls import path
+
 from staff.api import (
     BadgeClassStaffDetail,
     BadgeClassStaffList,

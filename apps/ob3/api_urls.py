@@ -1,4 +1,5 @@
 from django.urls import re_path
+
 from ob3.api import CredentialsView
 
 # The OID4VCI protocol endpoints (`.well-known/*`, `auth/token`,

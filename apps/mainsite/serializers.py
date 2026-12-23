@@ -1,10 +1,11 @@
 import json
 
 from django.utils.html import strip_tags
-from mainsite.exceptions import BadgrValidationError
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 from rest_framework.serializers import SlugRelatedField
+
+from mainsite.exceptions import BadgrValidationError
 
 
 class BaseSlugRelatedField(SlugRelatedField):

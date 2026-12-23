@@ -3,6 +3,7 @@ import urllib.parse
 import urllib.request
 
 from django.conf import settings
+
 from issuer.models import BadgeInstance
 
 

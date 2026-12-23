@@ -1,15 +1,17 @@
 from datetime import datetime
 
+import graphene
+
+from graphene_django.types import DjangoObjectType
+
 import badgeuser.schema
 import directaward.schema
-import graphene
 import institution.schema
 import issuer.schema
 import lti13.schema
 import lti_edu.schema
 import notifications.schema
 
-from graphene_django.types import DjangoObjectType
 from mainsite.models import SystemNotification
 
 

@@ -6,17 +6,18 @@ import string
 import uuid
 
 from allauth.socialaccount.models import SocialAccount
-from badgeuser.models import BadgeUser, Terms, TermsUrl
-from directaward.models import DirectAward, DirectAwardBundle
 from django.conf import settings
 from graphene.test import Client as GrapheneClient
+from rest_framework.test import APITransactionTestCase
+
+from badgeuser.models import BadgeUser, Terms, TermsUrl
+from directaward.models import DirectAward, DirectAwardBundle
 from institution.models import Faculty, Institution
 from issuer.models import BadgeClass, Issuer
 from mainsite import TOP_DIR
 from mainsite.models import BadgrApp
 from mainsite.schema import schema
 from mainsite.utils import resize_image
-from rest_framework.test import APITransactionTestCase
 from staff.models import BadgeClassStaff, FacultyStaff, InstitutionStaff, IssuerStaff
 
 

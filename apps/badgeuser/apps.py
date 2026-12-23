@@ -1,7 +1,7 @@
 from allauth.account.signals import email_confirmed, user_signed_up
 from django.apps import AppConfig
 
-from .signals import log_email_confirmed, log_user_signed_up
+from badgeuser.signals import log_email_confirmed, log_user_signed_up
 
 
 class BadgeUserConfig(AppConfig):

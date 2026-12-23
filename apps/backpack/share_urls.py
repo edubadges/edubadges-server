@@ -1,5 +1,6 @@
-from backpack.views import LegacyBadgeShareRedirectView
 from django.urls import path
+
+from backpack.views import LegacyBadgeShareRedirectView
 
 urlpatterns = [
     # legacy redirects
