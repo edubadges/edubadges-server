@@ -5,6 +5,7 @@ from graphene_django.types import DjangoObjectType
 from staff.models import BadgeClassStaff, FacultyStaff, InstitutionStaff, IssuerStaff
 
 STAFFTYPE_FIELDS = (
+    "entity_id",
     "user",
     "may_create",
     "may_read",
@@ -19,25 +20,25 @@ STAFFTYPE_FIELDS = (
 class InstitutionStaffType(DjangoObjectType):
     class Meta:
         model = InstitutionStaff
-        fields = STAFFTYPE_FIELDS
+        fields = ("institution", *STAFFTYPE_FIELDS)
 
 
 class FacultyStaffType(DjangoObjectType):
     class Meta:
         model = FacultyStaff
-        fields = STAFFTYPE_FIELDS
+        fields = ("faculty", *STAFFTYPE_FIELDS)
 
 
 class IssuerStaffType(DjangoObjectType):
     class Meta:
         model = IssuerStaff
-        fields = STAFFTYPE_FIELDS
+        fields = ("issuer", *STAFFTYPE_FIELDS)
 
 
 class BadgeClassStaffType(DjangoObjectType):
     class Meta:
         model = BadgeClassStaff
-        fields = STAFFTYPE_FIELDS
+        fields = ("badgeclass", *STAFFTYPE_FIELDS)
 
 
 class PermissionType(graphene.ObjectType):
