@@ -62,7 +62,7 @@ class TestDirectAwardsReminderHandler(BadgrTestCase):
         email = mail.outbox[2]
         self.assertEqual(email.subject, "Your edubadge has been deleted")
 
-    def test_handle_successful_execution_one_da(self):
+    def test_handle_successful_execution_one_direct_award(self):
         now = timezone.now()
 
         teacher1 = self.setup_teacher(authenticate=False)
@@ -79,7 +79,7 @@ class TestDirectAwardsReminderHandler(BadgrTestCase):
             badgeclass=badgeclass,
             created_by=teacher1,
             eppn="some_eppn2",
-            expiration_date=now + timedelta(days=42),
+            expiration_date=now + timedelta(days=42, minutes=2),
         )
 
         # Execute the command
