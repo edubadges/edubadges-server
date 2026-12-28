@@ -197,7 +197,6 @@ ACCOUNT_USER_MODEL_USERNAME_FIELD = "username"
 ACCOUNT_UNIQUE_EMAIL = False
 ACCOUNT_FORMS = {"add_email": "badgeuser.account_forms.AddEmailForm"}
 ACCOUNT_SIGNUP_FORM_CLASS = "badgeuser.forms.BadgeUserCreationForm"
-ACCOUNT_SALT = os.environ["ACCOUNT_SALT"]
 
 SOCIALACCOUNT_EMAIL_VERIFICATION = "mandatory"
 SOCIALACCOUNT_ADAPTER = "badgrsocialauth.adapter.BadgrSocialAccountAdapter"

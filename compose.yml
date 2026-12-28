@@ -8,50 +8,47 @@ services:
     volumes:
       - .:/app:Z
     environment:
-      # Be sure to set BADGR_DB_PASSWORD when running docker-compose
-      - ACCOUNT_SALT=secret
-      - ALLOW_SEEDS=1
-      - BADGR_APP_ID=1
-      - BADGR_DB_HOST=db
-      - BADGR_DB_PORT=3306
-      - BADGR_DB_NAME=badgr
-      - BADGR_DB_USER=badgr
-      - BADGR_DB_PASSWORD=${BADGR_DB_PASSWORD}
-      - DEBUG=1
-      - DJANGO_LOG_LEVEL=DEBUG
-      - DEFAULT_DOMAIN=http://0.0.0.0:8000
-      - DEFAULT_FROM_EMAIL=noreply@surf.nl
-      - DOMAIN=0.0.0.0:8000
-      - EDUID_PROVIDER_URL=https://connect.test.surfconext.nl/oidc
-      - EDUID_REGISTRATION_URL=https://login.test.eduid.nl/register
-      - EDU_ID_CLIENT=edubadges
-      - EDU_ID_SECRET=${EDU_ID_SECRET}
-      - EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-      - EMAIL_USE_TLS=0
-      - EMAIL_HOST=mailcrab
-      - EMAIL_PORT=1025
-      - FIREBASE_JSON_FILE=./secrets/serviceaccount.json
-      - LTI_FRONTEND_URL=localhost
-      - MEMCACHED=memcached:11211
-      - OIDC_RS_ENTITY_ID=test.edubadges.rs.nl
-      - OIDC_RS_SECRET=${OIDC_RS_SECRET}
-      - ROOT_INFO_SECRET_KEY=secret
-      - SITE_ID=1
-      - SUPERUSER_EMAIL=superuser@example.com
-      - SUPERUSER_NAME=superuser
-      - SUPERUSER_PWD=secert
-      - SURF_CONEXT_CLIENT=test.edubadges.nl
-      - SURF_CONEXT_CLIENT=www.edubadges.nl
-      - SURF_CONEXT_SECRET=${SURF_CONEXT_SECRET}
-      - TIME_STAMPED_OPEN_BADGES_BASE_URL=http://0.0.0.0:8000/
-      - UI_URL=http://localhost:8080
-      - UNSUBSCRIBE_SECRET_KEY=secret
-      - EC_ISSUER_URL=${EC_ISSUER_URL}
-      - LOKI_API_URL=http://localhost
-      - EXTENSIONS_ROOT_URL=http://localhost:8000/static
-    networks:
-      - shared-network
-      - edubadges-server
+      # Configure BADGR_DB_PASSWORD and other secrets via a .env file
+      ALLOW_SEEDS: 1
+      BADGR_APP_ID: 1
+      BADGR_DB_HOST: db
+      BADGR_DB_PORT: 3306
+      BADGR_DB_NAME: badgr
+      BADGR_DB_USER: badgr
+      BADGR_DB_PASSWORD: ${BADGR_DB_PASSWORD}
+      DEBUG: 1
+      DJANGO_LOG_LEVEL: DEBUG
+      DEFAULT_DOMAIN: http://0.0.0.0:8000
+      DEFAULT_FROM_EMAIL: noreply@surf.nl
+      DOMAIN: 0.0.0.0:8000
+      EDUID_PROVIDER_URL: https://connect.test.surfconext.nl/oidc
+      EDUID_REGISTRATION_URL: https://login.test.eduid.nl/register
+      EDU_ID_CLIENT: edubadges
+      EDU_ID_SECRET: ${EDU_ID_SECRET}
+      EMAIL_BACKEND: django.core.mail.backends.smtp.EmailBackend
+      EMAIL_USE_TLS: 0
+      EMAIL_HOST: mailcrab
+      EMAIL_PORT: 1025
+      FIREBASE_JSON_FILE: ./secrets/serviceaccount.json
+      LTI_FRONTEND_URL: localhost
+      MEMCACHED: memcached:11211
+      OIDC_RS_ENTITY_ID: test.edubadges.rs.nl
+      OIDC_RS_SECRET: ${OIDC_RS_SECRET}
+      ROOT_INFO_SECRET_KEY: secret
+      SITE_ID: 1
+      SUPERUSER_EMAIL: superuser@example.com
+      SUPERUSER_NAME: superuser
+      SUPERUSER_PWD: secert
+      SURF_CONEXT_CLIENT: test.edubadges.nl  # www.edubadges.nl
+      SURF_CONEXT_SECRET: ${SURF_CONEXT_SECRET}
+      TIME_STAMPED_OPEN_BADGES_BASE_URL: http://0.0.0.0:8000/
+      UI_URL: http://localhost:8080
+      UNSUBSCRIBE_SECRET_KEY: secret
+      EC_ISSUER_URL: ${EC_ISSUER_URL}
+      LOKI_API_URL: http://localhost
+      EXTENSIONS_ROOT_URL: http://localhost:8000/static
+    ports:
+      - "8000:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -59,11 +56,31 @@ services:
         condition: service_started
       mailcrab:
         condition: service_started
+    networks:
+      - default
+      - shared-network
+
+  frontend:
+    build:
+      context: ../edubadges-ui/
+      dockerfile: ./docker/dev.Dockerfile
+    volumes:
+      - ../edubadges-ui/:/app
+      - ../edubadges-ui/docker/config.js:/app/src/util/config.js
+      - /app/node_modules  # Prevents overwriting node_modules with the empty (local) directory
+    environment:
+      HOSTNAME: localhost
+      NODE_ENV: development
+      PORT: 8080
     ports:
-      - "8000:8000"
+      - "8080:8080"
 
   db:
     image: mariadb:11
+    volumes:
+      - ./docker/grant_test.sql:/docker-entrypoint-initdb.d/grant_test.sql:ro
+      - db-data:/var/lib/mysql
+      - db-tmp:/tmp
     environment:
       innodb_temp_data_file_path: /tmp/ibtmp1:12M:autoextend
       MARIADB_RANDOM_ROOT_PASSWORD: 1
@@ -72,38 +89,25 @@ services:
       MARIADB_PASSWORD: ${BADGR_DB_PASSWORD}
     ports:
       - "3306:3306"
-    # Health check for MySQL
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 10s
       interval: 10s
       timeout: 5s
       retries: 3
-    volumes:
-      - ./docker/grant_test.sql:/docker-entrypoint-initdb.d/grant_test.sql:ro
-      - db-data:/var/lib/mysql
-      - db-tmp:/tmp
-    networks:
-      - edubadges-server
 
   mailcrab:
     image: marlonb/mailcrab:latest
     ports:
       - "1025:1025"
       - "1080:1080"
-    networks:
-      - edubadges-server
 
   memcached:
     image: memcached:latest
-    networks:
-      - edubadges-server
 
 networks:
   shared-network:
     external: true
-  edubadges-server:
-    driver: bridge
 
 volumes:
   db-data:

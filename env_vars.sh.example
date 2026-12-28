@@ -10,7 +10,6 @@ export OB3_AGENT_AUTHZ_TOKEN_SPHEREON="s3cr3t"
 # Not needed when running with Docker compose: Don't set these as they might break the app when
 #  it runs in the container
 export PYTHONUNBUFFERED=1
-export ACCOUNT_SALT="secret"
 export ALLOW_SEEDS=1
 export BADGR_DB_NAME="badgr"
 export BADGR_DB_USER="root"

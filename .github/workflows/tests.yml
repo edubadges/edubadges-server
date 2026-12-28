@@ -66,7 +66,6 @@ jobs:
           DOMAIN: 0.0.0.0:8000
           DEFAULT_DOMAIN: http://0.0.0.0:8000
           SITE_ID: "1"
-          ACCOUNT_SALT: test
           ROOT_INFO_SECRET_KEY: test
           UNSUBSCRIBE_SECRET_KEY: test
           EXTENSIONS_ROOT_URL: http://localhost/static
