@@ -60,6 +60,21 @@ services:
       - default
       - shared-network
 
+  frontend:
+    build:
+      context: ../edubadges-ui/
+      dockerfile: ./docker/dev.Dockerfile
+    volumes:
+      - ../edubadges-ui/:/app
+      - ../edubadges-ui/docker/config.js:/app/src/util/config.js
+      - /app/node_modules  # Prevents overwriting node_modules with the empty (local) directory
+    environment:
+      HOSTNAME: localhost
+      NODE_ENV: development
+      PORT: 8080
+    ports:
+      - "8080:8080"
+
   db:
     image: mariadb:11
     volumes:
